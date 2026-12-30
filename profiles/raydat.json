@@ -1,0 +1,469 @@
+{
+ "format": "rme-unit-profile",
+ "format_version": 2,
+ "status": "sketch",
+ "unit": {"id": "raydat", "name": "HDSPe RayDAT"},
+ "firmware": ["firmware build 18"],
+ "transports": [
+  {
+   "id": "snd-hdspe",
+   "mode": "pcie",
+   "pci": {"vendor": "0x10EE", "device": "0x3FC6", "revisions": ["0xD3"]},
+   "alsa": {"module": "snd-hdspe", "driver": "HDSPe", "name_prefix": "RME RayDAT"},
+   "session": "driver",
+   "spaces": {
+    "clock-mode": {"by": "alsa-control", "iface": "card", "name": "Clock Mode"},
+    "preferred-reference": {"by": "alsa-control", "iface": "card", "name": "Preferred AutoSync Reference"},
+    "current-reference": {"by": "alsa-control", "iface": "card", "name": "Current AutoSync Reference"},
+    "internal-rate": {"by": "alsa-control", "iface": "card", "name": "Internal Frequency"},
+    "word-clock-speed": {"by": "alsa-control", "iface": "card", "name": "Single Speed WordClk Out"},
+    "sync-states": {"by": "alsa-control", "iface": "card", "name": "AutoSync Status", "values": 9},
+    "sync-rates": {"by": "alsa-control", "iface": "card", "name": "AutoSync Frequency", "values": 9},
+    "spdif-in": {"by": "alsa-control", "iface": "card", "name": "S/PDIF In"},
+    "spdif-optical": {"by": "alsa-control", "iface": "card", "name": "S/PDIF Out Optical"},
+    "spdif-professional": {"by": "alsa-control", "iface": "card", "name": "S/PDIF Out Professional"},
+    "adat1-internal": {"by": "alsa-control", "iface": "card", "name": "ADAT1 Internal"},
+    "adat2-internal": {"by": "alsa-control", "iface": "card", "name": "ADAT2 Internal"},
+    "clear-tms": {"by": "alsa-control", "iface": "card", "name": "Clear TMS"},
+    "firmware": {"by": "alsa-control", "iface": "card", "name": "Firmware Build"},
+    "tco": {"by": "alsa-control", "iface": "card", "name": "TCO Present"},
+    "gains": {"by": "alsa-crosspoints", "iface": "hwdep", "name": "Mixer"}
+   },
+   "levels": {
+    "ioctl": "0x89084842",
+    "bytes": 2312,
+    "rms": {"at": 768, "step": 8},
+    "peak": {"at": 0, "step": 4},
+    "block_channels": 64,
+    "by_speed": true,
+    "transfers": [{"blocks": ["inputs", "playbacks", "outputs"]}]
+   },
+   "audio": {
+    "path": "alsa",
+    "sample_format": "s32le-msb24",
+    "capture": "inputs",
+    "playback": "playbacks",
+    "speeds": [
+     {"rates": [32000, 44100, 48000], "widths": [36], "capture": [[4, 32], [0, 4]], "playback": [[4, 32], [0, 4]]},
+     {
+      "rates": [64000, 88200, 96000],
+      "widths": [20],
+      "capture": [[4, 4], [12, 4], [20, 4], [28, 4], [0, 4]],
+      "playback": [[4, 4], [12, 4], [20, 4], [28, 4], [0, 4]]
+     },
+     {
+      "rates": [176400, 192000],
+      "widths": [12],
+      "capture": [[4, 2], [12, 2], [20, 2], [28, 2], [0, 4]],
+      "playback": [[4, 2], [12, 2], [20, 2], [28, 2], [0, 4]]
+     }
+    ],
+    "evidence": {
+     "state": "partly",
+     "note": "the channel counts are what the driver offers at each rate; streams ran at 44.1 and 48 kHz, and at 44.1 kHz each playback came to its channel; which channels the others hold is from the driver's source; that the lowest byte is no audio is from its documentation"
+    }
+   },
+   "evidence": {
+    "state": "verified",
+    "note": "the ids are also those of other RME cards, which the revision tells apart; the sound card's name goes on with an underscore and the serial number"
+   }
+  }
+ ],
+ "sessions": {"driver": {"changes": "polled"}},
+ "channel_lists": {
+  "inputs": {
+   "channels": [
+    {"name": "AES L"},
+    {"name": "AES R"},
+    {"name": "SPDIF L"},
+    {"name": "SPDIF R"},
+    {"name": "ADAT1 1"},
+    {"name": "ADAT1 2"},
+    {"name": "ADAT1 3"},
+    {"name": "ADAT1 4"},
+    {"name": "ADAT1 5"},
+    {"name": "ADAT1 6"},
+    {"name": "ADAT1 7"},
+    {"name": "ADAT1 8"},
+    {"name": "ADAT2 1"},
+    {"name": "ADAT2 2"},
+    {"name": "ADAT2 3"},
+    {"name": "ADAT2 4"},
+    {"name": "ADAT2 5"},
+    {"name": "ADAT2 6"},
+    {"name": "ADAT2 7"},
+    {"name": "ADAT2 8"},
+    {"name": "ADAT3 1"},
+    {"name": "ADAT3 2"},
+    {"name": "ADAT3 3"},
+    {"name": "ADAT3 4"},
+    {"name": "ADAT3 5"},
+    {"name": "ADAT3 6"},
+    {"name": "ADAT3 7"},
+    {"name": "ADAT3 8"},
+    {"name": "ADAT4 1"},
+    {"name": "ADAT4 2"},
+    {"name": "ADAT4 3"},
+    {"name": "ADAT4 4"},
+    {"name": "ADAT4 5"},
+    {"name": "ADAT4 6"},
+    {"name": "ADAT4 7"},
+    {"name": "ADAT4 8"}
+   ],
+   "evidence": {
+    "state": "partly",
+    "note": "in the order of the card's own numbers, named as the driver names them at single speed; signals came at ADAT1 and ADAT2 alone"
+   }
+  },
+  "outputs": {
+   "channels": [
+    {"name": "AES L"},
+    {"name": "AES R"},
+    {"name": "SPDIF L"},
+    {"name": "SPDIF R"},
+    {"name": "ADAT1 1"},
+    {"name": "ADAT1 2"},
+    {"name": "ADAT1 3"},
+    {"name": "ADAT1 4"},
+    {"name": "ADAT1 5"},
+    {"name": "ADAT1 6"},
+    {"name": "ADAT1 7"},
+    {"name": "ADAT1 8"},
+    {"name": "ADAT2 1"},
+    {"name": "ADAT2 2"},
+    {"name": "ADAT2 3"},
+    {"name": "ADAT2 4"},
+    {"name": "ADAT2 5"},
+    {"name": "ADAT2 6"},
+    {"name": "ADAT2 7"},
+    {"name": "ADAT2 8"},
+    {"name": "ADAT3 1"},
+    {"name": "ADAT3 2"},
+    {"name": "ADAT3 3"},
+    {"name": "ADAT3 4"},
+    {"name": "ADAT3 5"},
+    {"name": "ADAT3 6"},
+    {"name": "ADAT3 7"},
+    {"name": "ADAT3 8"},
+    {"name": "ADAT4 1"},
+    {"name": "ADAT4 2"},
+    {"name": "ADAT4 3"},
+    {"name": "ADAT4 4"},
+    {"name": "ADAT4 5"},
+    {"name": "ADAT4 6"},
+    {"name": "ADAT4 7"},
+    {"name": "ADAT4 8"}
+   ],
+   "evidence": {"state": "partly", "note": "named as the driver names them at single speed; no socket was measured"}
+  },
+  "playbacks": {
+   "channels": [
+    {"name": "AES L"},
+    {"name": "AES R"},
+    {"name": "SPDIF L"},
+    {"name": "SPDIF R"},
+    {"name": "ADAT1 1"},
+    {"name": "ADAT1 2"},
+    {"name": "ADAT1 3"},
+    {"name": "ADAT1 4"},
+    {"name": "ADAT1 5"},
+    {"name": "ADAT1 6"},
+    {"name": "ADAT1 7"},
+    {"name": "ADAT1 8"},
+    {"name": "ADAT2 1"},
+    {"name": "ADAT2 2"},
+    {"name": "ADAT2 3"},
+    {"name": "ADAT2 4"},
+    {"name": "ADAT2 5"},
+    {"name": "ADAT2 6"},
+    {"name": "ADAT2 7"},
+    {"name": "ADAT2 8"},
+    {"name": "ADAT3 1"},
+    {"name": "ADAT3 2"},
+    {"name": "ADAT3 3"},
+    {"name": "ADAT3 4"},
+    {"name": "ADAT3 5"},
+    {"name": "ADAT3 6"},
+    {"name": "ADAT3 7"},
+    {"name": "ADAT3 8"},
+    {"name": "ADAT4 1"},
+    {"name": "ADAT4 2"},
+    {"name": "ADAT4 3"},
+    {"name": "ADAT4 4"},
+    {"name": "ADAT4 5"},
+    {"name": "ADAT4 6"},
+    {"name": "ADAT4 7"},
+    {"name": "ADAT4 8"}
+   ],
+   "evidence": {
+    "state": "partly",
+    "note": "named by the output with the same number; each was tried at single speed, none at double and quad speed"
+   }
+  },
+  "clock-sources": {
+   "channels": [
+    {"name": "word clock"},
+    {"name": "AES"},
+    {"name": "SPDIF"},
+    {"name": "ADAT1"},
+    {"name": "ADAT2"},
+    {"name": "ADAT3"},
+    {"name": "ADAT4"},
+    {"name": "TCO"},
+    {"name": "sync in"}
+   ],
+   "evidence": {
+    "state": "partly",
+    "note": "signals came at ADAT1 and ADAT2 alone; the others are named as the driver names them"
+   }
+  }
+ },
+ "levels": {
+  "words": "rme-level-v2",
+  "blocks": [
+   {"id": "inputs", "channels": ["inputs"]},
+   {"id": "playbacks", "channels": ["playbacks"]},
+   {"id": "outputs", "channels": ["outputs"]}
+  ],
+  "evidence": {
+   "state": "partly",
+   "note": "a known level on each playback read right at 44.1 kHz; double and quad speed, and the count of samples at full scale, not tried; inputs and playbacks are read before the gains, outputs after them"
+  }
+ },
+ "blocks": [
+  {
+   "name": "mixer-gains",
+   "space": "gains",
+   "stride": "0x0080",
+   "instances": "outputs",
+   "by_speed": true,
+   "params": [
+    {
+     "name": "input-gain",
+     "elements": "inputs",
+     "encoding": "linear-gain",
+     "unity": "0x8000",
+     "hazard": "level",
+     "evidence": {
+      "state": "partly",
+      "note": "kept as written, the whole range tried on a playback's gain alone; the level it makes was not measured, nor any gain at double and quad speed"
+     }
+    },
+    {
+     "name": "playback-gain",
+     "offset": "0x40",
+     "elements": "playbacks",
+     "encoding": "linear-gain",
+     "unity": "0x8000",
+     "hazard": "level",
+     "evidence": {
+      "state": "partly",
+      "note": "kept as written up to FFFF; at -5.8 and -26 dB the card's meters show the gain, above 0 dB and at double and quad speed it was not measured"
+     }
+    }
+   ]
+  },
+  {
+   "name": "clock",
+   "params": [
+    {
+     "name": "clock-mode",
+     "space": "clock-mode",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "AutoSync"}, {"value": 1, "label": "master"}],
+     "hazard": "stream",
+     "evidence": {"state": "partly", "note": "set both ways; that the card then runs on the reference was not measured"}
+    },
+    {
+     "name": "preferred-reference",
+     "space": "preferred-reference",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "word clock"},
+      {"value": 1, "label": "AES"},
+      {"value": 2, "label": "SPDIF"},
+      {"value": 3, "label": "ADAT1"},
+      {"value": 4, "label": "ADAT2"},
+      {"value": 5, "label": "ADAT3"},
+      {"value": 6, "label": "ADAT4"},
+      {"value": 7, "label": "TCO"},
+      {"value": 8, "label": "sync in"}
+     ],
+     "hazard": "stream",
+     "evidence": {
+      "state": "partly",
+      "note": "each was set; current-reference followed for ADAT1 and ADAT2, the only ones with a signal; TCO becomes word clock without that module"
+     }
+    },
+    {
+     "name": "current-reference",
+     "space": "current-reference",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "word clock"},
+      {"value": 1, "label": "AES"},
+      {"value": 2, "label": "SPDIF"},
+      {"value": 3, "label": "ADAT1"},
+      {"value": 4, "label": "ADAT2"},
+      {"value": 5, "label": "ADAT3"},
+      {"value": 6, "label": "ADAT4"},
+      {"value": 7, "label": "TCO"},
+      {"value": 8, "label": "sync in"},
+      {"value": 9, "label": "internal"}
+     ],
+     "access": "read-only",
+     "evidence": {
+      "state": "partly",
+      "note": "read as ADAT1, ADAT2 and internal; names a source while clock-mode is master too"
+     }
+    },
+    {
+     "name": "sample-rate",
+     "space": "internal-rate",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "32 kHz", "number": 32000},
+      {"value": 1, "label": "44.1 kHz", "number": 44100},
+      {"value": 2, "label": "48 kHz", "number": 48000},
+      {"value": 3, "label": "64 kHz", "number": 64000},
+      {"value": 4, "label": "88.2 kHz", "number": 88200},
+      {"value": 5, "label": "96 kHz", "number": 96000},
+      {"value": 6, "label": "128 kHz", "number": 128000},
+      {"value": 7, "label": "176.4 kHz", "number": 176400},
+      {"value": 8, "label": "192 kHz", "number": 192000}
+     ],
+     "hazard": "stream",
+     "evidence": {"state": "verified", "note": "the rate of the card's own clock; a stream sets it too"}
+    },
+    {
+     "name": "word-clock-single-speed",
+     "space": "word-clock-speed",
+     "encoding": "bool",
+     "evidence": {"state": "partly", "note": "effect on the output not measured"}
+    }
+   ]
+  },
+  {
+   "name": "sync-states",
+   "instances": "clock-sources",
+   "access": "read-only",
+   "space": "sync-states",
+   "params": [
+    {
+     "name": "sync-state",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "no lock"},
+      {"value": 1, "label": "lock"},
+      {"value": 2, "label": "sync"},
+      {"value": 3, "label": "not available"}
+     ],
+     "evidence": {
+      "state": "partly",
+      "note": "lock and sync seen at ADAT1 and ADAT2 alone, not available at TCO, whose module was not there"
+     }
+    }
+   ]
+  },
+  {
+   "name": "sync-rates",
+   "instances": "clock-sources",
+   "access": "read-only",
+   "space": "sync-rates",
+   "params": [
+    {
+     "name": "sync-rate",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "no signal"},
+      {"value": 1, "label": "32 kHz", "number": 32000},
+      {"value": 2, "label": "44.1 kHz", "number": 44100},
+      {"value": 3, "label": "48 kHz", "number": 48000},
+      {"value": 4, "label": "64 kHz", "number": 64000},
+      {"value": 5, "label": "88.2 kHz", "number": 88200},
+      {"value": 6, "label": "96 kHz", "number": 96000},
+      {"value": 7, "label": "128 kHz", "number": 128000},
+      {"value": 8, "label": "176.4 kHz", "number": 176400},
+      {"value": 9, "label": "192 kHz", "number": 192000}
+     ],
+     "evidence": {
+      "state": "partly",
+      "note": "read at ADAT1 and ADAT2 up to 48 kHz; with the card at 64, 88.2, 96, 176.4 and 192 kHz ADAT2 read 32, 44.1 or 48 kHz, the rate of the ADAT signal and not the card's"
+     }
+    }
+   ]
+  },
+  {
+   "name": "hardware",
+   "params": [
+    {
+     "name": "firmware-version",
+     "space": "firmware",
+     "encoding": "number",
+     "min": 0,
+     "max": 1048575,
+     "access": "read-only",
+     "evidence": {"state": "verified"}
+    },
+    {
+     "name": "tco-present",
+     "space": "tco",
+     "encoding": "bool",
+     "access": "read-only",
+     "evidence": {"state": "partly", "note": "read only without the module"}
+    },
+    {
+     "name": "optical-out",
+     "space": "spdif-optical",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "ADAT"}, {"value": 1, "label": "SPDIF"}],
+     "evidence": {"state": "partly", "note": "of the socket ADAT4; only its storing was tried"}
+    },
+    {
+     "name": "spdif-in",
+     "space": "spdif-in",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "optical"}, {"value": 1, "label": "coaxial"}, {"value": 2, "label": "internal"}],
+     "hazard": "stream",
+     "evidence": {"state": "partly", "note": "optical is the socket ADAT4; only its storing was tried"}
+    },
+    {
+     "name": "spdif-format",
+     "space": "spdif-professional",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "consumer"}, {"value": 1, "label": "professional"}],
+     "evidence": {"state": "partly", "note": "only its storing was tried"}
+    },
+    {
+     "name": "adat1-internal",
+     "space": "adat1-internal",
+     "encoding": "bool",
+     "hazard": "stream",
+     "evidence": {
+      "state": "partly",
+      "note": "on, the signal at the optical input is gone; the connector on the board was not tried"
+     }
+    },
+    {
+     "name": "adat2-internal",
+     "space": "adat2-internal",
+     "encoding": "bool",
+     "hazard": "stream",
+     "evidence": {
+      "state": "partly",
+      "note": "on, the signal at the optical input is gone; the connector on the board was not tried"
+     }
+    },
+    {
+     "name": "clear-track-marker",
+     "space": "clear-tms",
+     "encoding": "bool",
+     "evidence": {
+      "state": "partly",
+      "note": "only read, as off; by the driver's documentation it clears the bits below the 24 of a recorded sample"
+     }
+    }
+   ]
+  }
+ ]
+}

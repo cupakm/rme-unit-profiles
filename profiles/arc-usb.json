@@ -1,0 +1,150 @@
+{
+ "format": "rme-unit-profile",
+ "format_version": 2,
+ "status": "sketch",
+ "unit": {"id": "arc-usb", "name": "ARC USB"},
+ "firmware": ["bcdDevice 0.01"],
+ "transports": [
+  {
+   "id": "words",
+   "mode": "class-compliant",
+   "usb": {"vendor": "0x2A39", "product": "0x0101", "product_prefix": "RME ARC"},
+   "midi": {"port_index": 0, "header": "F0 00 20 0D 70"},
+   "session": "words",
+   "spaces": {"input": {"by": "arc-words-v1"}, "lights": {"by": "arc-words-v1"}},
+   "evidence": {"state": "verified"}
+  },
+  {
+   "id": "notes",
+   "mode": "class-compliant",
+   "usb": {"vendor": "0x2A39", "product": "0x0101", "product_prefix": "RME ARC"},
+   "midi": {"port_index": 0, "header": "F0 00 20 0D 70"},
+   "session": "notes",
+   "spaces": {
+    "input": {"by": "arc-notes-v1", "first_note": "0x36"},
+    "lights": {"by": "arc-notes-v1", "first_note": "0x36", "velocity": "0x7F"},
+    "blinking": {"by": "arc-notes-v1", "first_note": "0x36", "velocity": "0x01"}
+   },
+   "evidence": {"state": "verified"}
+  },
+  {
+   "id": "behind-ucx2",
+   "mode": "through",
+   "through": {
+    "unit": "fireface-ucx-ii",
+    "blocks": {"keys": "arc-keys", "footswitch": "arc-footswitch", "wheel": "arc-wheel", "lights": "arc-leds"}
+   },
+   "evidence": {"state": "verified", "note": "the footswitch was tried in class-compliant mode only"}
+  }
+ ],
+ "sessions": {
+  "words": {"open": ["11", "13", "12"], "close": ["11"], "changes": "notified", "clear": ["lights"]},
+  "notes": {"open": ["11"], "changes": "notified", "clear": ["lights"]}
+ },
+ "channel_lists": {
+  "keys": {
+   "channels": [
+    {"name": "Snap 1"},
+    {"name": "Snap 2"},
+    {"name": "Snap 3"},
+    {"name": "Snap 4"},
+    {"name": "Snap 5"},
+    {"name": "Snap 6"},
+    {"name": "Snap 7"},
+    {"name": "Snap 8"},
+    {"name": "Mono"},
+    {"name": "Vol Ph 1"},
+    {"name": "Vol Ph 2"},
+    {"name": "Ext Inp"},
+    {"name": "Talkback"},
+    {"name": "Speaker B"},
+    {"name": "Dim"}
+   ],
+   "evidence": {"state": "verified", "tried_on": ["words", "notes", "behind-ucx2"]}
+  }
+ },
+ "blocks": [
+  {
+   "name": "keys",
+   "space": "input",
+   "instances": "keys",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "held",
+     "field": {"shift": 0, "width": 1, "per_instance": 1},
+     "encoding": "bool",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["words", "notes", "behind-ucx2"],
+      "note": "in words, Snap 1 was tried only with Dim held"
+     }
+    }
+   ]
+  },
+  {
+   "name": "footswitch",
+   "space": "input",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "closed",
+     "field": {"shift": 15, "width": 1},
+     "encoding": "bool",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["words", "notes", "behind-ucx2"],
+      "note": "the contact, not the pedal: a normally closed one reads 1 at rest; an empty socket reads 0"
+     }
+    }
+   ]
+  },
+  {
+   "name": "wheel",
+   "space": "input",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "steps",
+     "field": {"shift": 16, "width": 8, "signed": true},
+     "encoding": "number",
+     "min": -8,
+     "max": 10,
+     "evidence": {
+      "state": "partly",
+      "tried_on": ["words", "notes", "behind-ucx2"],
+      "note": "clockwise is positive; words hold -4 to 3 in a message, what becomes of more is not known"
+     }
+    }
+   ]
+  },
+  {
+   "name": "lights",
+   "space": "lights",
+   "instances": "keys",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "lit",
+     "field": {"shift": 0, "width": 1, "per_instance": 1},
+     "encoding": "bool",
+     "evidence": {"state": "verified", "tried_on": ["words", "notes", "behind-ucx2"]}
+    }
+   ]
+  },
+  {
+   "name": "blinking",
+   "space": "blinking",
+   "instances": "keys",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "blinks",
+     "field": {"shift": 0, "width": 1, "per_instance": 1},
+     "encoding": "bool",
+     "evidence": {"state": "verified"}
+    }
+   ]
+  }
+ ]
+}

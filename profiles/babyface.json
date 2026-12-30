@@ -1,0 +1,737 @@
+{
+ "format": "rme-unit-profile",
+ "format_version": 2,
+ "status": "sketch",
+ "unit": {"id": "babyface", "name": "Babyface (first generation)"},
+ "firmware": ["USB firmware 226"],
+ "transports": [
+  {
+   "id": "cc",
+   "mode": "class-compliant",
+   "usb": {"vendor": "0x0424", "product": "0x3FB7", "product_prefix": "Babyface ("},
+   "audio": {
+    "path": "usb-audio-class",
+    "capture": "inputs",
+    "playback": "playbacks",
+    "speeds": [
+     {
+      "rates": [44100, 48000],
+      "widths": [12, 2],
+      "capture_widths": [10, 2],
+      "capture": [[0, 10]],
+      "playback": [[0, 12]]
+     },
+     {"rates": [88200, 96000], "widths": [12, 2], "capture_widths": [10, 2], "capture": [[0, 8]], "playback": [[0, 10]]},
+     {
+      "rates": [176400, 192000],
+      "widths": [12, 2],
+      "capture_widths": [10, 2],
+      "capture": [[0, 6]],
+      "playback": [[0, 8]]
+     }
+    ],
+    "evidence": {
+     "state": "partly",
+     "note": "tried at 48, 96 and 192 kHz, not on PH 3/4; on Linux long tones lost samples, cause unknown"
+    }
+   },
+   "evidence": {"state": "partly", "note": "by the manual nothing can be set in this mode; not tried"}
+  },
+  {
+   "id": "usb",
+   "mode": "usb-mode",
+   "usb": {"vendor": "0x2A39", "product": "0x3FC7", "product_prefix": "Babyface ("},
+   "session": "held",
+   "spaces": {
+    "gains": {"by": "request", "request": "0x12", "value_bits": 18, "low_bits_shift": 14},
+    "steps": {"by": "request", "request": "0x1A"},
+    "preamps": {"by": "masked-request", "request": "0x17", "masks": ["0x003F", "0x0040", "0x2000"]},
+    "clock-word": {"by": "masked-request", "request": "0x10", "masks": ["0x05CF"]},
+    "loopback": {"by": "request", "request": "0x15"},
+    "pitch": {"by": "request", "request": "0x1B", "value_bits": 24, "low_bits_shift": 8},
+    "eq": {
+     "by": "eq-packets-v1",
+     "interface": 1,
+     "out": "0x0A",
+     "slots": 22,
+     "first_channel": {"inputs": 0, "outputs": 16}
+    },
+    "status": {"by": "read-request", "request": "0x11", "bytes": 4, "poll_ms": 500},
+    "panel": {"by": "read-request", "request": "0x19", "bytes": 4, "poll_ms": 20},
+    "version": {"by": "read-request", "request": "0x1C", "bytes": 4},
+    "knob": {"by": "reports", "interface": 4, "in": "0x8B", "bytes": 8}
+   },
+   "levels": {
+    "interface": 1,
+    "in": "0x85",
+    "bytes": 456,
+    "rms": {"at": 0, "step": 8},
+    "peak": {"at": 304, "step": 4},
+    "transfers": [{"blocks": ["inputs", "playbacks", "outputs"]}]
+   },
+   "audio": {
+    "path": "rme-usb-stream",
+    "interface": 5,
+    "transfer": "interrupt",
+    "sample_format": "s32le-msb24",
+    "capture": "inputs",
+    "playback": "playbacks",
+    "speeds": [
+     {
+      "rates": [32000, 44100, 48000],
+      "alternate": 1,
+      "frames_per_packet": 8,
+      "lanes": [{"out": "0x01", "in": "0x82", "playback": [[0, 14]], "capture": [[0, 12]]}]
+     },
+     {
+      "rates": [64000, 88200, 96000],
+      "alternate": 2,
+      "frames_per_packet": 16,
+      "lanes": [{"out": "0x01", "in": "0x82", "playback": [[0, 8], [12, 2]], "capture": [[0, 6], [10, 2]]}]
+     },
+     {
+      "rates": [128000, 176400, 192000],
+      "alternate": 3,
+      "frames_per_packet": 32,
+      "lanes": [{"out": "0x01", "in": "0x82", "playback": [[0, 6], [12, 2]], "capture": [[0, 4], [10, 2]]}]
+     }
+    ],
+    "rate": {
+     "request": "0x10",
+     "mask": "0x0030",
+     "bits": {
+      "32000": "0x0000",
+      "44100": "0x0010",
+      "48000": "0x0020",
+      "64000": "0x0000",
+      "88200": "0x0010",
+      "96000": "0x0020",
+      "128000": "0x0000",
+      "176400": "0x0010",
+      "192000": "0x0020"
+     }
+    },
+    "first_slot_bit": 14,
+    "prepare": [{"request": "0x10", "value": "0x0000", "index": "0x8000"}, {"request": "0x1D"}],
+    "start": {"request": "0x14"},
+    "stop": {"request": "0x13"},
+    "rearm_pause_ms": 1,
+    "evidence": {"state": "verified", "note": "tried with snd-usb-rme"}
+   },
+   "din_midi": {
+    "interface": 2,
+    "out": "0x07",
+    "in": "0x86",
+    "input_on": {"request": "0x10", "value": "0x0800", "index": "0x0800"},
+    "evidence": {
+     "state": "verified",
+     "note": "only the first of the two cables, the DIN socket, carries data; value 0 ending input_on not tried"
+    }
+   },
+   "evidence": {"state": "verified", "note": "firmware 225 has the USB id 0424:3FC7"}
+  }
+ ],
+ "sessions": {"held": {"state": {"kept_by": "host", "evidence": {"state": "verified"}}}},
+ "channel_lists": {
+  "inputs": {
+   "channels": [
+    {"name": "AN 1", "kind": "mic", "short": "AN 1", "port_name": "Mic/Line 1"},
+    {"name": "AN 2", "kind": "mic-inst", "short": "AN 2", "port_name": "Mic/Line/Inst 2"},
+    {"name": "AS 1", "kind": "digital-in", "short": "AS 1", "port_name": "ADAT 1/SPDIF L"},
+    {"name": "AS 2", "kind": "digital-in", "short": "AS 2", "port_name": "ADAT 2/SPDIF R"},
+    {"name": "ADAT 3", "kind": "digital-in", "short": "AD 3", "port_name": "ADAT 3"},
+    {"name": "ADAT 4", "kind": "digital-in", "short": "AD 4", "port_name": "ADAT 4"},
+    {"name": "ADAT 5", "kind": "digital-in", "short": "AD 5", "port_name": "ADAT 5"},
+    {"name": "ADAT 6", "kind": "digital-in", "short": "AD 6", "port_name": "ADAT 6"},
+    {"name": "ADAT 7", "kind": "digital-in", "short": "AD 7", "port_name": "ADAT 7"},
+    {"name": "ADAT 8", "kind": "digital-in", "short": "AD 8", "port_name": "ADAT 8"},
+    {"name": "FX Send L"},
+    {"name": "FX Send R"}
+   ],
+   "evidence": {
+    "state": "verified",
+    "note": "AS 1/2 are the optical input's first pair (ADAT 1/2 or SPDIF); FX Send is the mixer's last two outputs"
+   }
+  },
+  "outputs": {
+   "channels": [
+    {"name": "AN 1", "kind": "line-out", "short": "AN 1"},
+    {"name": "AN 2", "kind": "line-out", "short": "AN 2"},
+    {"name": "PH 3", "kind": "phones", "short": "Phones"},
+    {"name": "PH 4", "kind": "phones", "short": "Phones"},
+    {"name": "AS 1", "kind": "digital-out", "short": "AS 1"},
+    {"name": "AS 2", "kind": "digital-out", "short": "AS 2"},
+    {"name": "ADAT 3", "kind": "digital-out", "short": "AD 3"},
+    {"name": "ADAT 4", "kind": "digital-out", "short": "AD 4"},
+    {"name": "ADAT 5", "kind": "digital-out", "short": "AD 5"},
+    {"name": "ADAT 6", "kind": "digital-out", "short": "AD 6"},
+    {"name": "ADAT 7", "kind": "digital-out", "short": "AD 7"},
+    {"name": "ADAT 8", "kind": "digital-out", "short": "AD 8"},
+    {"name": "FX Send L"},
+    {"name": "FX Send R"}
+   ],
+   "evidence": {"state": "verified", "note": "FX Send is a bus to the computer, no socket"}
+  },
+  "playbacks": {
+   "channels": [
+    {"name": "AN 1", "short": "AN 1", "port_name": "Line 1"},
+    {"name": "AN 2", "short": "AN 2", "port_name": "Line 2"},
+    {"name": "PH 3", "short": "Phones", "port_name": "Phones L"},
+    {"name": "PH 4", "short": "Phones", "port_name": "Phones R"},
+    {"name": "AS 1", "short": "AS 1", "port_name": "ADAT 1/SPDIF L"},
+    {"name": "AS 2", "short": "AS 2", "port_name": "ADAT 2/SPDIF R"},
+    {"name": "ADAT 3", "short": "AD 3", "port_name": "ADAT 3"},
+    {"name": "ADAT 4", "short": "AD 4", "port_name": "ADAT 4"},
+    {"name": "ADAT 5", "short": "AD 5", "port_name": "ADAT 5"},
+    {"name": "ADAT 6", "short": "AD 6", "port_name": "ADAT 6"},
+    {"name": "ADAT 7", "short": "AD 7", "port_name": "ADAT 7"},
+    {"name": "ADAT 8", "short": "AD 8", "port_name": "ADAT 8"},
+    {"name": "FX Return L"},
+    {"name": "FX Return R"}
+   ],
+   "evidence": {"state": "verified", "note": "FX Return takes a program's reverb and echo back into the mixer"}
+  }
+ },
+ "levels": {
+  "words": "rme-level-v1",
+  "blocks": [
+   {"id": "inputs", "channels": ["inputs"], "runs": [[0, 10]]},
+   {"id": "playbacks", "channels": ["playbacks"]},
+   {"id": "outputs", "channels": ["outputs"]}
+  ],
+  "evidence": {
+   "state": "verified",
+   "note": "read before EQ and low cut (outputs after their volume), or after them with hardware/meters-post-fx; peaks hold until read"
+  }
+ },
+ "param_sets": {
+  "eq-and-low-cut": [
+   {"name": "low-cut", "encoding": "bool", "evidence": {"state": "partly", "note": "effect on the signal not measured"}},
+   {
+    "name": "low-cut-frequency",
+    "encoding": "number",
+    "min": 20,
+    "max": 500,
+    "unit": "Hz",
+    "evidence": {"state": "partly", "note": "effect not measured; range from the manual"}
+   },
+   {
+    "name": "low-cut-slope",
+    "encoding": "enum",
+    "labels": [
+     {"value": 0, "label": "6 dB/oct"},
+     {"value": 1, "label": "12 dB/oct"},
+     {"value": 2, "label": "18 dB/oct"},
+     {"value": 3, "label": "24 dB/oct"}
+    ],
+    "evidence": {"state": "partly", "note": "effect on the signal not measured"}
+   },
+   {"name": "eq", "encoding": "bool", "evidence": {"state": "verified"}},
+   {
+    "name": "eq-band1-type",
+    "encoding": "enum",
+    "labels": [{"value": 0, "label": "peak"}, {"value": 1, "label": "low shelf"}],
+    "evidence": {"state": "partly", "note": "effect on the signal not measured"}
+   },
+   {
+    "name": "eq-band1-gain",
+    "encoding": "number",
+    "scale": 10,
+    "min": -200,
+    "max": 200,
+    "unit": "dB",
+    "hazard": "level",
+    "evidence": {"state": "partly", "note": "effect not measured; range from the manual"}
+   },
+   {
+    "name": "eq-band1-frequency",
+    "encoding": "number",
+    "min": 20,
+    "max": 20000,
+    "unit": "Hz",
+    "evidence": {"state": "partly", "note": "effect not measured; range from the manual"}
+   },
+   {
+    "name": "eq-band1-q",
+    "encoding": "number",
+    "scale": 10,
+    "min": 7,
+    "max": 50,
+    "evidence": {"state": "partly", "note": "effect not measured; range from the manual"}
+   },
+   {
+    "name": "eq-band2-gain",
+    "encoding": "number",
+    "scale": 10,
+    "min": -200,
+    "max": 200,
+    "unit": "dB",
+    "hazard": "level",
+    "evidence": {"state": "verified", "note": "range from the manual"}
+   },
+   {
+    "name": "eq-band2-frequency",
+    "encoding": "number",
+    "min": 20,
+    "max": 20000,
+    "unit": "Hz",
+    "evidence": {"state": "partly", "note": "effect measured at 1 kHz only; range from the manual"}
+   },
+   {
+    "name": "eq-band2-q",
+    "encoding": "number",
+    "scale": 10,
+    "min": 7,
+    "max": 50,
+    "evidence": {"state": "partly", "note": "effect not measured; range from the manual"}
+   },
+   {
+    "name": "eq-band3-type",
+    "encoding": "enum",
+    "labels": [{"value": 0, "label": "peak"}, {"value": 1, "label": "high shelf"}],
+    "evidence": {"state": "partly", "note": "effect on the signal not measured"}
+   },
+   {
+    "name": "eq-band3-gain",
+    "encoding": "number",
+    "scale": 10,
+    "min": -200,
+    "max": 200,
+    "unit": "dB",
+    "hazard": "level",
+    "evidence": {"state": "partly", "note": "effect not measured; range from the manual"}
+   },
+   {
+    "name": "eq-band3-frequency",
+    "encoding": "number",
+    "min": 20,
+    "max": 20000,
+    "unit": "Hz",
+    "evidence": {"state": "partly", "note": "effect not measured; range from the manual"}
+   },
+   {
+    "name": "eq-band3-q",
+    "encoding": "number",
+    "scale": 10,
+    "min": 7,
+    "max": 50,
+    "evidence": {"state": "partly", "note": "effect not measured; range from the manual"}
+   }
+  ]
+ },
+ "blocks": [
+  {
+   "name": "mixer-gains",
+   "space": "gains",
+   "stride": "0x0018",
+   "instances": "outputs",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "input-gain",
+     "elements": "inputs",
+     "count": 10,
+     "field": {"shift": 0, "width": 18, "signed": true},
+     "encoding": "linear-gain",
+     "unity": "0x8000",
+     "hazard": "level",
+     "evidence": {"state": "verified"}
+    },
+    {
+     "name": "playback-gain",
+     "offset": "0x0A",
+     "elements": "playbacks",
+     "field": {"shift": 0, "width": 18, "signed": true},
+     "encoding": "linear-gain",
+     "unity": "0x8000",
+     "hazard": "level",
+     "evidence": {"state": "verified"}
+    }
+   ]
+  },
+  {
+   "name": "volumes",
+   "space": "gains",
+   "base": "0x03E0",
+   "instances": "outputs",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "volume",
+     "field": {"shift": 0, "width": 18, "signed": true},
+     "encoding": "linear-gain",
+     "unity": "0x8000",
+     "hazard": "level",
+     "evidence": {
+      "state": "verified",
+      "note": "on AN 1 to PH 4 the same level as analog-levels, the one written last counts; FX Send tried at 0 dB only; above 0 dB not measured; analog-level ends at +6 dB"
+     }
+    }
+   ]
+  },
+  {
+   "name": "analog-levels",
+   "space": "steps",
+   "base": "0x02",
+   "instances": "outputs",
+   "runs": [[0, 4]],
+   "access": "write-only",
+   "params": [
+    {
+     "name": "analog-level",
+     "field": {"shift": 0, "width": 8},
+     "encoding": "number",
+     "scale": 10,
+     "min": -920,
+     "max": 60,
+     "unit": "dB",
+     "mapping": {"pieces": [{"from": 59, "to": 255, "value": -920, "step": 5}]},
+     "labels": [{"value": 0, "label": "silent"}],
+     "evidence": {
+      "state": "verified",
+      "note": "the same level as outputs/volume, the one written last counts; codes 1 to 58 are not known"
+     },
+     "hazard": "level"
+    }
+   ]
+  },
+  {
+   "name": "preamp-gains",
+   "space": "steps",
+   "instances": "inputs",
+   "runs": [[0, 2]],
+   "access": "write-only",
+   "params": [
+    {
+     "name": "gain",
+     "encoding": "number",
+     "min": 0,
+     "max": 60,
+     "unit": "dB",
+     "mapping": {"pieces": [{"from": 0, "to": 0, "value": 0}, {"from": 1, "to": 18, "value": 9, "step": 3}]},
+     "floor": {"while": "hi-z", "min": 9, "kept_by": "host"},
+     "evidence": {"state": "verified"},
+     "hazard": "level"
+    }
+   ]
+  },
+  {
+   "name": "preamp-switches",
+   "space": "preamps",
+   "instances": "inputs",
+   "runs": [[0, 2]],
+   "access": "write-only",
+   "params": [
+    {
+     "name": "phantom-power",
+     "field": {"shift": 0, "width": 1, "per_instance": 1},
+     "encoding": "bool",
+     "evidence": {"state": "verified"},
+     "hazard": "equipment"
+    },
+    {
+     "name": "hi-z",
+     "field": {"shift": 4, "width": 1},
+     "encoding": "bool",
+     "kinds": ["mic-inst"],
+     "evidence": {
+      "state": "verified",
+      "note": "its mask also holds the phantom power of both inputs: a write sets it too"
+     }
+    }
+   ]
+  },
+  {
+   "name": "input-processing",
+   "space": "eq",
+   "instances": "inputs",
+   "runs": [[0, 10]],
+   "access": "write-only",
+   "params": [{"include": "eq-and-low-cut"}]
+  },
+  {
+   "name": "output-processing",
+   "space": "eq",
+   "instances": "outputs",
+   "runs": [[0, 12]],
+   "access": "write-only",
+   "params": [{"include": "eq-and-low-cut"}]
+  },
+  {
+   "name": "loopback",
+   "space": "loopback",
+   "instances": "outputs",
+   "runs": [[0, 2], [4, 8]],
+   "access": "write-only",
+   "params": [
+    {
+     "name": "loopback",
+     "encoding": "bool",
+     "evidence": {
+      "state": "verified",
+      "note": "the input of the output's name records the output, after its volume and EQ; the address counts the inputs"
+     }
+    }
+   ]
+  },
+  {
+   "name": "clock",
+   "space": "status",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "clock-source",
+     "space": "clock-word",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "labels": [{"value": 1, "label": "internal"}, {"value": 4, "label": "optical"}],
+     "access": "write-only",
+     "evidence": {
+      "state": "verified",
+      "note": "its mask also holds hardware/optical-out and recording/eq-and-low-cut: a write sets all three"
+     },
+     "hazard": "stream"
+    },
+    {
+     "name": "pitch",
+     "space": "pitch",
+     "addresses": 4,
+     "field": {"shift": 0, "width": 24},
+     "encoding": "rme-pitch-v1",
+     "scale": 1000,
+     "min": -5000,
+     "max": 5000,
+     "unit": "%",
+     "access": "write-only",
+     "evidence": {
+      "state": "partly",
+      "note": "effect on the unit's rate not measured; by the manual only on the internal clock"
+     },
+     "hazard": "stream"
+    },
+    {
+     "name": "sample-rate",
+     "offset": "0x03",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "32 kHz", "number": 32000},
+      {"value": 1, "label": "44.1 kHz", "number": 44100},
+      {"value": 2, "label": "48 kHz", "number": 48000},
+      {"value": 4, "label": "64 kHz", "number": 64000},
+      {"value": 5, "label": "88.2 kHz", "number": 88200},
+      {"value": 6, "label": "96 kHz", "number": 96000},
+      {"value": 8, "label": "128 kHz", "number": 128000},
+      {"value": 9, "label": "176.4 kHz", "number": 176400},
+      {"value": 10, "label": "192 kHz", "number": 192000}
+     ],
+     "evidence": {
+      "state": "partly",
+      "note": "64 and 128 kHz not read; keeps the last stream's rate, 48 kHz after power-on"
+     }
+    },
+    {
+     "name": "clock-in-use",
+     "offset": "0x01",
+     "field": {"shift": 1, "width": 1},
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "optical"}, {"value": 1, "label": "internal"}],
+     "evidence": {"state": "partly", "note": "what it reads with optical chosen and no signal is not known"}
+    },
+    {
+     "name": "optical-in-lock",
+     "offset": "0x00",
+     "field": {"shift": 1, "width": 1},
+     "encoding": "bool",
+     "evidence": {"state": "partly", "note": "tried with ADAT, not with SPDIF"}
+    },
+    {
+     "name": "optical-in-sync",
+     "offset": "0x00",
+     "field": {"shift": 5, "width": 1},
+     "encoding": "bool",
+     "evidence": {
+      "state": "partly",
+      "note": "tried with ADAT; goes on and off while the clock is internal and the source runs on its own"
+     }
+    },
+    {
+     "name": "optical-in-rate",
+     "offset": "0x02",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "labels": [
+      {"value": 1, "label": "44.1 kHz", "number": 44100},
+      {"value": 2, "label": "48 kHz", "number": 48000},
+      {"value": 15, "label": "no signal"}
+     ],
+     "evidence": {"state": "partly", "note": "codes of rates other than 44.1 and 48 kHz not read"}
+    }
+   ]
+  },
+  {
+   "name": "hardware",
+   "space": "version",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "firmware-version",
+     "offset": "0x02",
+     "field": {"shift": 0, "width": 16},
+     "encoding": "number",
+     "min": 0,
+     "max": 65535,
+     "evidence": {"state": "verified"}
+    },
+    {
+     "name": "optical-out",
+     "space": "clock-word",
+     "field": {"shift": 10, "width": 1},
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "ADAT"}, {"value": 1, "label": "SPDIF"}],
+     "access": "write-only",
+     "evidence": {
+      "state": "verified",
+      "note": "its mask also holds clock/clock-source and recording/eq-and-low-cut: a write sets all three"
+     }
+    },
+    {
+     "name": "meters-post-fx",
+     "space": "preamps",
+     "field": {"shift": 6, "width": 1},
+     "encoding": "bool",
+     "access": "write-only",
+     "evidence": {"state": "verified"}
+    }
+   ]
+  },
+  {
+   "name": "recording",
+   "space": "clock-word",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "eq-and-low-cut",
+     "field": {"shift": 6, "width": 1},
+     "encoding": "bool",
+     "inverted": true,
+     "evidence": {
+      "state": "partly",
+      "note": "effect not measured; by the manual the inputs' EQ and low cut are then recorded; its mask also holds clock/clock-source and hardware/optical-out: a write sets all three"
+     }
+    }
+   ]
+  },
+  {
+   "name": "panel-state",
+   "space": "preamps",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "dim-state",
+     "field": {"shift": 13, "width": 1},
+     "encoding": "bool",
+     "evidence": {"state": "verified", "note": "sets the state only; the program lowers the level"}
+    }
+   ]
+  },
+  {
+   "name": "front-panel",
+   "space": "panel",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "select-mode",
+     "field": {"shift": 6, "width": 2},
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "In"}, {"value": 1, "label": "Out"}, {"value": 2, "label": "Phones"}],
+     "evidence": {"state": "verified"}
+    },
+    {"name": "dim-state", "field": {"shift": 5, "width": 1}, "encoding": "bool", "evidence": {"state": "verified"}},
+    {"name": "recall-held", "field": {"shift": 4, "width": 1}, "encoding": "bool", "evidence": {"state": "verified"}}
+   ]
+  },
+  {
+   "name": "knob-out",
+   "space": "knob",
+   "instances": "outputs",
+   "runs": [[0, 1]],
+   "when": [{"offset": "0x00", "width": 32, "value": 0}, {"offset": "0x06", "width": 3, "value": 1}],
+   "access": "read-only",
+   "params": [
+    {
+     "name": "knob-level",
+     "offset": "0x04",
+     "encoding": "number",
+     "scale": 10,
+     "min": -920,
+     "max": 60,
+     "unit": "dB",
+     "mapping": {"pieces": [{"from": 59, "to": 255, "value": -920, "step": 5}]},
+     "evidence": {
+      "state": "partly",
+      "note": "AN 1's level with the balance in it, AN 2's is not reported; tried from -28 to +1.5 dB"
+     }
+    }
+   ]
+  },
+  {
+   "name": "knob-phones",
+   "space": "knob",
+   "instances": "outputs",
+   "runs": [[2, 1]],
+   "when": [{"offset": "0x00", "width": 32, "value": 0}, {"offset": "0x06", "width": 3, "value": 5}],
+   "access": "read-only",
+   "params": [
+    {
+     "name": "knob-level",
+     "offset": "0x04",
+     "encoding": "number",
+     "scale": 10,
+     "min": -920,
+     "max": 60,
+     "unit": "dB",
+     "mapping": {"pieces": [{"from": 59, "to": 255, "value": -920, "step": 5}]},
+     "evidence": {"state": "partly", "note": "taken to be PH 3's level; not tried with a balance"}
+    }
+   ]
+  },
+  {
+   "name": "knob-gains",
+   "space": "knob",
+   "stride": "0x00",
+   "instances": "inputs",
+   "runs": [[0, 2]],
+   "when": [{"offset": "0x00", "width": 32, "value": 0}],
+   "access": "read-only",
+   "params": [
+    {
+     "name": "knob-gain",
+     "offset": "0x06",
+     "field": {"shift": 3, "width": 5, "per_instance": 5},
+     "encoding": "number",
+     "min": 0,
+     "max": 60,
+     "unit": "dB",
+     "mapping": {"pieces": [{"from": 0, "to": 0, "value": 0}, {"from": 1, "to": 18, "value": 9, "step": 3}]},
+     "evidence": {"state": "partly", "note": "every report holds both gains; tried from 9 to 15 dB"}
+    }
+   ]
+  },
+  {
+   "name": "knob",
+   "space": "knob",
+   "when": [{"offset": "0x00", "width": 32, "value": 0}],
+   "access": "read-only",
+   "params": [
+    {
+     "name": "right-input",
+     "offset": "0x07",
+     "field": {"shift": 6, "width": 1},
+     "encoding": "bool",
+     "evidence": {"state": "partly", "note": "not tried with both inputs chosen"}
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2557 @@
+{
+ "format": "rme-unit-profile",
+ "format_version": 2,
+ "status": "sketch",
+ "unit": {"id": "fireface-ucx-ii", "name": "Fireface UCX II"},
+ "firmware": ["SW 34, USB 3.01", "SW 36"],
+ "transports": [
+  {
+   "id": "cc",
+   "mode": "class-compliant",
+   "usb": {"vendor": "0x2A39", "product": "0x3FD9", "product_prefix": "Fireface UCX II"},
+   "midi": {"port_index": 1, "header": "F0 00 20 0D 10"},
+   "session": "main",
+   "spaces": {"registers": {"by": "register-words", "sub_id": 0}, "loopback": {"by": "loopback-sysex", "sub_id": 3}},
+   "levels": {
+    "send": "02",
+    "bytes": 264,
+    "rms": {"at": 0, "step": 12},
+    "peak": {"at": 8, "step": 12},
+    "transfers": [
+     {"sub_id": 1, "blocks": ["inputs-post-fx"]},
+     {"sub_id": 2, "blocks": ["playbacks"]},
+     {"sub_id": 3, "blocks": ["outputs-pre-fx"]},
+     {"sub_id": 4, "blocks": ["inputs-pre-fx"]},
+     {"sub_id": 5, "blocks": ["outputs-post-fx"]}
+    ]
+   },
+   "audio": {
+    "path": "usb-audio-class",
+    "capture": "inputs",
+    "playback": "playbacks",
+    "speeds": [
+     {"rates": [32000, 44100, 48000], "widths": [20, 16, 14, 8], "capture": [[0, 20]], "playback": [[0, 20]]},
+     {"rates": [64000, 88200, 96000], "widths": [20, 16, 14, 8], "capture": [[0, 16]], "playback": [[0, 16]]},
+     {"rates": [128000, 176400, 192000], "widths": [14, 8], "capture": [[0, 14]], "playback": [[0, 14]]}
+    ],
+    "evidence": {
+     "state": "verified",
+     "note": "at 192 kHz no input arrives in a stream of 20 or 16 channels; ADAT carries 1-4 at double speed, 1-2 at quad speed (channels 13 and 14)"
+    }
+   },
+   "evidence": {"state": "verified", "note": "the card name is the product string, then the serial number in brackets"}
+  },
+  {
+   "id": "usb",
+   "mode": "usb-mode",
+   "usb": {"vendor": "0x2A39", "product": "0x3F82", "product_prefix": "Fireface UCX II"},
+   "session": "main",
+   "spaces": {
+    "registers": {"by": "register-words", "interface": 1, "out": "0x0C", "in": "0x8D"},
+    "loopback": {"by": "request", "request": "0x15"},
+    "clock-word": {
+     "by": "masked-request",
+     "request": "0x10",
+     "masks": ["0x000F", "0x0040", "0x0080", "0x0400", "0x05CF"]
+    },
+    "word-clock-word": {"by": "masked-request", "request": "0x17", "masks": ["0x0001", "0x0002"]},
+    "pitch": {"by": "request", "request": "0x1B", "value_bits": 24, "low_bits_shift": 8},
+    "status": {"by": "read-request", "request": "0x11", "bytes": 4}
+   },
+   "moved": [
+    {
+     "param": "clock/clock-source",
+     "space": "clock-word",
+     "field": {"shift": 1, "width": 3},
+     "access": "write-only",
+     "evidence": {"state": "partly", "note": "SPDIF and AES not tried"}
+    },
+    {
+     "param": "clock/word-clock-single-speed",
+     "space": "clock-word",
+     "field": {"shift": 6, "width": 1},
+     "access": "write-only",
+     "evidence": {"state": "partly", "note": "effect on the output's rate not measured"}
+    },
+    {
+     "param": "clock/word-clock-termination",
+     "space": "word-clock-word",
+     "field": {"shift": 0, "width": 1},
+     "access": "write-only",
+     "evidence": {"state": "partly", "note": "the load not measured"}
+    },
+    {
+     "param": "clock/word-clock-out",
+     "space": "word-clock-word",
+     "field": {"shift": 1, "width": 1},
+     "access": "write-only",
+     "evidence": {"state": "verified"}
+    },
+    {
+     "param": "hardware/optical-out",
+     "space": "clock-word",
+     "field": {"shift": 10, "width": 1},
+     "access": "write-only",
+     "evidence": {"state": "verified"}
+    },
+    {
+     "param": "hardware/spdif-format",
+     "space": "clock-word",
+     "field": {"shift": 7, "width": 1},
+     "access": "write-only",
+     "evidence": {"state": "verified"}
+    },
+    {
+     "param": "clock/sample-rate",
+     "space": "status",
+     "offset": "0x03",
+     "field": {"shift": 4, "width": 4},
+     "labels": [
+      {"value": 0, "label": "32 kHz", "number": 32000},
+      {"value": 1, "label": "44.1 kHz", "number": 44100},
+      {"value": 2, "label": "48 kHz", "number": 48000},
+      {"value": 4, "label": "64 kHz", "number": 64000},
+      {"value": 5, "label": "88.2 kHz", "number": 88200},
+      {"value": 6, "label": "96 kHz", "number": 96000},
+      {"value": 8, "label": "128 kHz", "number": 128000},
+      {"value": 9, "label": "176.4 kHz", "number": 176400},
+      {"value": 10, "label": "192 kHz", "number": 192000}
+     ],
+     "evidence": {
+      "state": "verified",
+      "note": "the rate the unit runs at; the four bits below hold the last external clock's family"
+     }
+    }
+   ],
+   "levels": {
+    "interface": 1,
+    "in": "0x85",
+    "bytes": 268,
+    "rms": {"at": 0, "step": 8},
+    "peak": {"at": 176, "step": 4},
+    "tag_at": 264,
+    "transfers": [
+     {"tag": "0x11111111", "blocks": ["inputs-post-fx"]},
+     {"tag": "0x22222222", "blocks": ["playbacks"]},
+     {"tag": "0x33333333", "blocks": ["outputs-pre-fx"]},
+     {"tag": "0x55555555", "blocks": ["inputs-pre-fx"]},
+     {"tag": "0x66666666", "blocks": ["outputs-post-fx"]}
+    ]
+   },
+   "audio": {
+    "path": "rme-usb-stream",
+    "interface": 5,
+    "transfer": "interrupt",
+    "sample_format": "s32le-msb24",
+    "capture": "inputs",
+    "playback": "playbacks",
+    "speeds": [
+     {
+      "rates": [32000, 44100, 48000],
+      "alternate": 1,
+      "frames_per_packet": 8,
+      "lanes": [{"out": "0x01", "in": "0x82", "playback": [[0, 20]], "capture": [[0, 20]]}]
+     },
+     {
+      "rates": [64000, 88200, 96000],
+      "alternate": 2,
+      "frames_per_packet": 16,
+      "lanes": [{"out": "0x01", "in": "0x82", "playback": [[0, 16]], "capture": [[0, 16]]}]
+     },
+     {
+      "rates": [128000, 176400, 192000],
+      "alternate": 3,
+      "frames_per_packet": 32,
+      "lanes": [
+       {"out": "0x01", "in": "0x82", "playback": [[0, 8]], "capture": [[0, 8]]},
+       {"out": "0x03", "in": "0x84", "playback": [[8, 6]], "capture": [[8, 6]]}
+      ]
+     }
+    ],
+    "rate": {
+     "request": "0x10",
+     "mask": "0x0030",
+     "bits": {
+      "32000": "0x0000",
+      "44100": "0x0010",
+      "48000": "0x0020",
+      "64000": "0x0000",
+      "88200": "0x0010",
+      "96000": "0x0020",
+      "128000": "0x0000",
+      "176400": "0x0010",
+      "192000": "0x0020"
+     }
+    },
+    "first_slot_bit": 2,
+    "prepare": [{"request": "0x10", "value": "0x0000", "index": "0x8000"}, {"request": "0x1D"}],
+    "start": {"request": "0x14"},
+    "stop": {"request": "0x13"},
+    "evidence": {"state": "verified", "note": "tried with snd-usb-rme"}
+   },
+   "din_midi": {
+    "interface": 2,
+    "out": "0x07",
+    "in": "0x86",
+    "input_on": {"request": "0x10", "value": "0x0800", "index": "0x0800"},
+    "evidence": {"state": "verified", "note": "only the first of the two cables, the DIN socket, carries data"}
+   },
+   "evidence": {"state": "verified"}
+  }
+ ],
+ "sessions": {
+  "main": {
+   "reads": [
+    {
+     "id": "all",
+     "send": {"space": "registers", "address": "0x3E04", "value": "0x67CD"},
+     "ends_with": "0x2FC0",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    }
+   ],
+   "changes": "notified",
+   "keepalive": {
+    "register": "0x3F00",
+    "counter_mask": "0x000F",
+    "every_ms": 34,
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   "write_pacing": {
+    "words_per_frame": 8,
+    "frame_interval_us": 1000,
+    "queue_words": 128,
+    "queue_words_per_ms": 12,
+    "hazard": "link",
+    "evidence": {
+     "state": "verified",
+     "tried_on": ["cc", "usb"],
+     "note": "words_per_frame and frame_interval_us are a safe pace, not the limit; queue_words and queue_words_per_ms are of USB mode, where a write past them waits without an end; class compliant 256 and 13, and words past them are lost"
+    }
+   },
+   "lost_writes": {
+    "one_in_frames": 5000,
+    "lost_word": "first",
+    "remedy": "keepalive-first",
+    "hazard": "link",
+    "evidence": {
+     "state": "verified",
+     "tried_on": ["cc", "usb"],
+     "note": "in USB mode also a later word of a frame; a lost write can change other registers: compare a new read"
+    }
+   }
+  }
+ },
+ "channel_lists": {
+  "inputs": {
+   "channels": [
+    {"name": "Mic 1", "kind": "mic", "short": "AN 1", "port_name": "Mic/Line 1"},
+    {"name": "Mic 2", "kind": "mic", "short": "AN 2", "port_name": "Mic/Line 2"},
+    {"name": "Inst 3", "kind": "inst", "short": "AN 3", "port_name": "Inst/Line 3"},
+    {"name": "Inst 4", "kind": "inst", "short": "AN 4", "port_name": "Inst/Line 4"},
+    {"name": "Line 5", "kind": "line", "short": "AN 5", "port_name": "Line 5"},
+    {"name": "Line 6", "kind": "line", "short": "AN 6", "port_name": "Line 6"},
+    {"name": "Line 7", "kind": "line", "short": "AN 7", "port_name": "Line 7"},
+    {"name": "Line 8", "kind": "line", "short": "AN 8", "port_name": "Line 8"},
+    {"name": "SPDIF L", "kind": "digital-in", "short": "SPDIF", "port_name": "SPDIF L"},
+    {"name": "SPDIF R", "kind": "digital-in", "short": "SPDIF", "port_name": "SPDIF R"},
+    {"name": "AES L", "kind": "digital-in", "short": "AES", "port_name": "AES L"},
+    {"name": "AES R", "kind": "digital-in", "short": "AES", "port_name": "AES R"},
+    {"name": "ADAT 1", "kind": "digital-in", "short": "AD 1", "port_name": "ADAT 1"},
+    {"name": "ADAT 2", "kind": "digital-in", "short": "AD 2", "port_name": "ADAT 2"},
+    {"name": "ADAT 3", "kind": "digital-in", "short": "AD 3", "port_name": "ADAT 3"},
+    {"name": "ADAT 4", "kind": "digital-in", "short": "AD 4", "port_name": "ADAT 4"},
+    {"name": "ADAT 5", "kind": "digital-in", "short": "AD 5", "port_name": "ADAT 5"},
+    {"name": "ADAT 6", "kind": "digital-in", "short": "AD 6", "port_name": "ADAT 6"},
+    {"name": "ADAT 7", "kind": "digital-in", "short": "AD 7", "port_name": "ADAT 7"},
+    {"name": "ADAT 8", "kind": "digital-in", "short": "AD 8", "port_name": "ADAT 8"}
+   ],
+   "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+  },
+  "outputs": {
+   "channels": [
+    {"name": "Line 1", "kind": "line-out", "short": "AN 1"},
+    {"name": "Line 2", "kind": "line-out", "short": "AN 2"},
+    {"name": "Line 3", "kind": "line-out", "short": "AN 3"},
+    {"name": "Line 4", "kind": "line-out", "short": "AN 4"},
+    {"name": "Line 5", "kind": "line-out", "short": "AN 5"},
+    {"name": "Line 6", "kind": "line-out", "short": "AN 6"},
+    {"name": "Phones 7", "kind": "phones", "short": "Phones"},
+    {"name": "Phones 8", "kind": "phones", "short": "Phones"},
+    {"name": "SPDIF L", "kind": "digital-out", "short": "SPDIF"},
+    {"name": "SPDIF R", "kind": "digital-out", "short": "SPDIF"},
+    {"name": "AES L", "kind": "digital-out", "short": "AES"},
+    {"name": "AES R", "kind": "digital-out", "short": "AES"},
+    {"name": "ADAT 1", "kind": "digital-out", "short": "AD 1"},
+    {"name": "ADAT 2", "kind": "digital-out", "short": "AD 2"},
+    {"name": "ADAT 3", "kind": "digital-out", "short": "AD 3"},
+    {"name": "ADAT 4", "kind": "digital-out", "short": "AD 4"},
+    {"name": "ADAT 5", "kind": "digital-out", "short": "AD 5"},
+    {"name": "ADAT 6", "kind": "digital-out", "short": "AD 6"},
+    {"name": "ADAT 7", "kind": "digital-out", "short": "AD 7"},
+    {"name": "ADAT 8", "kind": "digital-out", "short": "AD 8"}
+   ],
+   "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+  },
+  "playbacks": {
+   "channels": [
+    {"name": "PB 1", "short": "AN 1", "port_name": "Line 1"},
+    {"name": "PB 2", "short": "AN 2", "port_name": "Line 2"},
+    {"name": "PB 3", "short": "AN 3", "port_name": "Line 3"},
+    {"name": "PB 4", "short": "AN 4", "port_name": "Line 4"},
+    {"name": "PB 5", "short": "AN 5", "port_name": "Line 5"},
+    {"name": "PB 6", "short": "AN 6", "port_name": "Line 6"},
+    {"name": "PB 7", "short": "Phones", "port_name": "Phones L"},
+    {"name": "PB 8", "short": "Phones", "port_name": "Phones R"},
+    {"name": "PB 9", "short": "SPDIF", "port_name": "SPDIF L"},
+    {"name": "PB 10", "short": "SPDIF", "port_name": "SPDIF R"},
+    {"name": "PB 11", "short": "AES", "port_name": "AES L"},
+    {"name": "PB 12", "short": "AES", "port_name": "AES R"},
+    {"name": "PB 13", "short": "AD 1", "port_name": "ADAT 1"},
+    {"name": "PB 14", "short": "AD 2", "port_name": "ADAT 2"},
+    {"name": "PB 15", "short": "AD 3", "port_name": "ADAT 3"},
+    {"name": "PB 16", "short": "AD 4", "port_name": "ADAT 4"},
+    {"name": "PB 17", "short": "AD 5", "port_name": "ADAT 5"},
+    {"name": "PB 18", "short": "AD 6", "port_name": "ADAT 6"},
+    {"name": "PB 19", "short": "AD 7", "port_name": "ADAT 7"},
+    {"name": "PB 20", "short": "AD 8", "port_name": "ADAT 8"}
+   ],
+   "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+  },
+  "fx-send": {
+   "channels": [{"name": "FX Send L"}, {"name": "FX Send R"}],
+   "evidence": {
+    "state": "verified",
+    "tried_on": ["cc", "usb"],
+    "note": "its meters read what goes into reverb and echo, also while both are off"
+   }
+  },
+  "fx-return": {
+   "channels": [{"name": "FX Return L"}, {"name": "FX Return R"}],
+   "evidence": {
+    "state": "verified",
+    "tried_on": ["cc", "usb"],
+    "note": "its meters read what reverb and echo give back, after their volumes and before the outputs' fx-return"
+   }
+  },
+  "arc-keys": {
+   "channels": [
+    {"name": "Snap 1"},
+    {"name": "Snap 2"},
+    {"name": "Snap 3"},
+    {"name": "Snap 4"},
+    {"name": "Snap 5"},
+    {"name": "Snap 6"},
+    {"name": "Snap 7"},
+    {"name": "Snap 8"},
+    {"name": "Mono"},
+    {"name": "Vol Ph 1"},
+    {"name": "Vol Ph 2"},
+    {"name": "Ext Inp"},
+    {"name": "Talkback"},
+    {"name": "Speaker B"},
+    {"name": "Dim"}
+   ],
+   "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+  }
+ },
+ "levels": {
+  "words": "rme-level-v1",
+  "blocks": [
+   {"id": "inputs-post-fx", "channels": ["inputs", "fx-return"]},
+   {"id": "playbacks", "channels": ["playbacks"]},
+   {"id": "outputs-pre-fx", "channels": ["outputs", "fx-send"], "before_volume": true},
+   {"id": "inputs-pre-fx", "channels": ["inputs"]},
+   {"id": "outputs-post-fx", "channels": ["outputs"]}
+  ],
+  "evidence": {
+   "state": "verified",
+   "tried_on": ["cc", "usb"],
+   "note": "where a block holds 20 channels, the transfer's last two entries mean nothing"
+  }
+ },
+ "label_sets": {
+  "first-band-types": [
+   {"value": 0, "label": "peak"},
+   {"value": 1, "label": "low shelf"},
+   {"value": 2, "label": "high pass"},
+   {"value": 3, "label": "low pass"}
+  ],
+  "last-band-types": [
+   {"value": 0, "label": "peak"},
+   {"value": 1, "label": "high shelf"},
+   {"value": 2, "label": "low pass"},
+   {"value": 3, "label": "high pass"}
+  ],
+  "play-modes": [
+   {"value": 0, "label": "single"},
+   {"value": 1, "label": "UFX single"},
+   {"value": 2, "label": "continuous"},
+   {"value": 3, "label": "single next"},
+   {"value": 4, "label": "repeat single"},
+   {"value": 5, "label": "repeat all"}
+  ]
+ },
+ "param_sets": {
+  "channel-processing": [
+   {
+    "name": "low-cut",
+    "offset": "0x0C",
+    "encoding": "bool",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "low-cut-frequency",
+    "offset": "0x0D",
+    "encoding": "number",
+    "min": 20,
+    "max": 500,
+    "unit": "Hz",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "low-cut-slope",
+    "offset": "0x0E",
+    "encoding": "enum",
+    "labels": [
+     {"value": 0, "label": "6 dB/oct"},
+     {"value": 1, "label": "12 dB/oct"},
+     {"value": 2, "label": "18 dB/oct"},
+     {"value": 3, "label": "24 dB/oct"}
+    ],
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq",
+    "offset": "0x0F",
+    "encoding": "bool",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band1-type",
+    "offset": "0x10",
+    "encoding": "enum",
+    "labels": "first-band-types",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band1-gain",
+    "offset": "0x11",
+    "field": {"shift": 0, "width": 16, "signed": true},
+    "encoding": "number",
+    "scale": 10,
+    "min": -200,
+    "max": 200,
+    "unit": "dB",
+    "link": "stereo-pair",
+    "hazard": "level",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band1-frequency",
+    "offset": "0x12",
+    "encoding": "number",
+    "min": 20,
+    "max": 20000,
+    "unit": "Hz",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band1-q",
+    "offset": "0x13",
+    "encoding": "number",
+    "scale": 10,
+    "min": 4,
+    "max": 99,
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band2-gain",
+    "offset": "0x14",
+    "field": {"shift": 0, "width": 16, "signed": true},
+    "encoding": "number",
+    "scale": 10,
+    "min": -200,
+    "max": 200,
+    "unit": "dB",
+    "link": "stereo-pair",
+    "hazard": "level",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band2-frequency",
+    "offset": "0x15",
+    "encoding": "number",
+    "min": 20,
+    "max": 20000,
+    "unit": "Hz",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band2-q",
+    "offset": "0x16",
+    "encoding": "number",
+    "scale": 10,
+    "min": 4,
+    "max": 99,
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band3-type",
+    "offset": "0x17",
+    "encoding": "enum",
+    "labels": "last-band-types",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band3-gain",
+    "offset": "0x18",
+    "field": {"shift": 0, "width": 16, "signed": true},
+    "encoding": "number",
+    "scale": 10,
+    "min": -200,
+    "max": 200,
+    "unit": "dB",
+    "link": "stereo-pair",
+    "hazard": "level",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band3-frequency",
+    "offset": "0x19",
+    "encoding": "number",
+    "min": 20,
+    "max": 20000,
+    "unit": "Hz",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "eq-band3-q",
+    "offset": "0x1A",
+    "encoding": "number",
+    "scale": 10,
+    "min": 4,
+    "max": 99,
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "dynamics",
+    "offset": "0x1B",
+    "encoding": "bool",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "dynamics-gain",
+    "offset": "0x1C",
+    "field": {"shift": 0, "width": 16, "signed": true},
+    "encoding": "number",
+    "scale": 10,
+    "min": -300,
+    "max": 300,
+    "unit": "dB",
+    "link": "stereo-pair",
+    "hazard": "level",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "dynamics-attack",
+    "offset": "0x1D",
+    "encoding": "number",
+    "min": 0,
+    "max": 200,
+    "unit": "ms",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "dynamics-release",
+    "offset": "0x1E",
+    "encoding": "number",
+    "min": 100,
+    "max": 999,
+    "unit": "ms",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "compressor-threshold",
+    "offset": "0x1F",
+    "field": {"shift": 0, "width": 16, "signed": true},
+    "encoding": "number",
+    "scale": 10,
+    "min": -600,
+    "max": 0,
+    "unit": "dB",
+    "link": "stereo-pair",
+    "evidence": {
+     "state": "verified",
+     "tried_on": ["cc", "usb"],
+     "note": "hard knee, about 2 dB above the threshold in a sine's peak at 10 ms attack"
+    }
+   },
+   {
+    "name": "compressor-ratio",
+    "offset": "0x20",
+    "encoding": "number",
+    "scale": 10,
+    "min": 10,
+    "max": 100,
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "expander-threshold",
+    "offset": "0x21",
+    "field": {"shift": 0, "width": 16, "signed": true},
+    "encoding": "number",
+    "scale": 10,
+    "min": -990,
+    "max": -200,
+    "unit": "dB",
+    "link": "stereo-pair",
+    "evidence": {
+     "state": "verified",
+     "tried_on": ["cc", "usb"],
+     "note": "hard knee, about 2 dB above the threshold in a sine's peak at 10 ms attack"
+    }
+   },
+   {
+    "name": "expander-ratio",
+    "offset": "0x22",
+    "encoding": "number",
+    "scale": 10,
+    "min": 10,
+    "max": 100,
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "autolevel",
+    "offset": "0x23",
+    "encoding": "bool",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "gain = min(max gain, -headroom - input peak)"}
+   },
+   {
+    "name": "autolevel-max-gain",
+    "offset": "0x24",
+    "encoding": "number",
+    "scale": 10,
+    "min": 0,
+    "max": 180,
+    "unit": "dB",
+    "link": "stereo-pair",
+    "hazard": "level",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "autolevel-headroom",
+    "offset": "0x25",
+    "encoding": "number",
+    "scale": 10,
+    "min": 30,
+    "max": 120,
+    "unit": "dB",
+    "link": "stereo-pair",
+    "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+   },
+   {
+    "name": "autolevel-rise-time",
+    "offset": "0x26",
+    "encoding": "number",
+    "scale": 10,
+    "min": 1,
+    "max": 99,
+    "unit": "s",
+    "link": "stereo-pair",
+    "evidence": {
+     "state": "verified",
+     "tried_on": ["cc", "usb"],
+     "note": "the gain rises by about the max gain per rise time"
+    }
+   }
+  ]
+ },
+ "blocks": [
+  {
+   "name": "inputs",
+   "base": "0x0000",
+   "stride": "0x0040",
+   "instances": "inputs",
+   "params": [
+    {
+     "name": "mute",
+     "encoding": "bool",
+     "link": "stereo-pair",
+     "hazard": "level",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "acts on the FX send and in the unit's own mix, not on a mix a program keeps"
+     }
+    },
+    {
+     "name": "fx-send",
+     "offset": "0x01",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -650,
+     "max": 0,
+     "minus_infinity": -650,
+     "unit": "dB",
+     "link": "stereo-pair",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "stereo",
+     "offset": "0x02",
+     "encoding": "bool",
+     "pair_flag": {"sets_partner_flag": true, "shared_detectors": ["compressor", "expander", "autolevel"]},
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "sets the partner's flag too; dynamics and auto level of the pair then follow the louder channel; no effect on the mix"
+     }
+    },
+    {
+     "name": "record",
+     "offset": "0x03",
+     "encoding": "bool",
+     "link": "stereo-pair",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "play-channel",
+     "offset": "0x05",
+     "encoding": "number",
+     "min": 0,
+     "max": 60,
+     "labels": [{"value": 0, "label": "off"}],
+     "link": "stereo-pair",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "the recorder's file channel, from 1; in USB mode the unit takes up to 80"
+     }
+    },
+    {
+     "name": "ms-processing",
+     "offset": "0x06",
+     "encoding": "bool",
+     "link": "stereo-pair",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "no effect while a program keeps the unit online: the program computes it"
+     }
+    },
+    {
+     "name": "phase",
+     "offset": "0x07",
+     "encoding": "bool",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "no effect while a program keeps the unit online: invert with a negative mixer gain; not linked"
+     }
+    },
+    {
+     "name": "gain",
+     "offset": "0x08",
+     "encoding": "number",
+     "scale": 10,
+     "min": 0,
+     "max": 750,
+     "unit": "dB",
+     "kinds": ["mic"],
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "in USB mode it acts in whole dB, the nearest; the register keeps the tenths"
+     },
+     "hazard": "level"
+    },
+    {
+     "name": "gain",
+     "offset": "0x08",
+     "encoding": "number",
+     "scale": 10,
+     "min": 0,
+     "max": 240,
+     "unit": "dB",
+     "kinds": ["inst"],
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]},
+     "hazard": "level"
+    },
+    {
+     "name": "gain",
+     "offset": "0x08",
+     "encoding": "number",
+     "scale": 10,
+     "min": 0,
+     "max": 240,
+     "unit": "dB",
+     "kinds": ["line"],
+     "link": "stereo-pair",
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "only the upper end of the range tried"},
+     "hazard": "level"
+    },
+    {
+     "name": "phantom-power",
+     "offset": "0x09",
+     "encoding": "bool",
+     "kinds": ["mic"],
+     "link": "stereo-pair",
+     "evidence": {"state": "verified", "tried_on": ["cc"]},
+     "hazard": "equipment"
+    },
+    {
+     "name": "ref-level",
+     "offset": "0x09",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "+13 dBu"}, {"value": 1, "label": "+19 dBu"}],
+     "kinds": ["line"],
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "ref-level",
+     "offset": "0x09",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "+13 dBu"}, {"value": 1, "label": "+19 dBu"}],
+     "kinds": ["inst"],
+     "link": "stereo-pair",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "autoset",
+     "offset": "0x0A",
+     "encoding": "bool",
+     "kinds": ["mic"],
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc"],
+      "note": "the unit lowers the gain by itself above about -6 dBFS and reports each step"
+     }
+    },
+    {
+     "name": "autoset",
+     "offset": "0x0A",
+     "encoding": "bool",
+     "kinds": ["inst"],
+     "link": "stereo-pair",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc"],
+      "note": "the unit lowers the gain by itself above about -6 dBFS and reports each step"
+     }
+    },
+    {
+     "name": "hi-z",
+     "offset": "0x0B",
+     "encoding": "bool",
+     "kinds": ["inst"],
+     "link": "stereo-pair",
+     "evidence": {"state": "verified", "tried_on": ["cc"], "note": "adds 6 dB"}
+    },
+    {"include": "channel-processing"}
+   ]
+  },
+  {
+   "name": "outputs",
+   "base": "0x0500",
+   "stride": "0x0040",
+   "instances": "outputs",
+   "params": [
+    {
+     "name": "volume",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -650,
+     "max": 60,
+     "minus_infinity": -650,
+     "unit": "dB",
+     "link": "stereo-pair",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]},
+     "hazard": "level"
+    },
+    {
+     "name": "balance",
+     "offset": "0x01",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "min": -100,
+     "max": 100,
+     "link": "stereo-pair",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "the far side's amplitude is (100 - |balance|) / 100"
+     }
+    },
+    {
+     "name": "mute",
+     "offset": "0x02",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "off"}, {"value": 1, "label": "on"}, {"value": 2, "label": "other speaker"}],
+     "link": "stereo-pair",
+     "evidence": {
+      "state": "partly",
+      "tried_on": ["cc", "usb"],
+      "note": "silences only while control-room/mute-enable is on; 2 silences Main Out B's pair"
+     },
+     "hazard": "level"
+    },
+    {
+     "name": "fx-return",
+     "offset": "0x03",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -650,
+     "max": 0,
+     "minus_infinity": -650,
+     "unit": "dB",
+     "link": "stereo-pair",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "stereo",
+     "offset": "0x04",
+     "encoding": "bool",
+     "pair_flag": {"sets_partner_flag": true, "shared_detectors": ["compressor"]},
+     "evidence": {
+      "state": "partly",
+      "tried_on": ["cc", "usb"],
+      "note": "linking of expander and auto level not tried; links room-eq's switch, not its delay and bands"
+     }
+    },
+    {
+     "name": "record",
+     "offset": "0x05",
+     "encoding": "bool",
+     "evidence": {"state": "partly", "tried_on": ["usb"], "note": "write both outputs of a pair; effect not checked"}
+    },
+    {
+     "name": "play-channel",
+     "offset": "0x07",
+     "encoding": "number",
+     "min": 0,
+     "max": 60,
+     "labels": [{"value": 0, "label": "off"}],
+     "link": "stereo-pair",
+     "evidence": {
+      "state": "partly",
+      "tried_on": ["cc", "usb"],
+      "note": "the recorder's file channel, from 1; both outputs of a pair take its first; in USB mode the unit takes up to 80; playback not checked"
+     }
+    },
+    {
+     "name": "phase",
+     "offset": "0x08",
+     "encoding": "bool",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "no effect while a program keeps the unit online: invert with negative mixer gains"
+     }
+    },
+    {
+     "name": "ref-level",
+     "offset": "0x09",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "+4 dBu"}, {"value": 1, "label": "+13 dBu"}, {"value": 2, "label": "+19 dBu"}],
+     "kinds": ["line-out"],
+     "link": "stereo-pair",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc"]}
+    },
+    {
+     "name": "ref-level",
+     "offset": "0x09",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "Low"}, {"value": 1, "label": "High"}],
+     "kinds": ["phones"],
+     "link": "stereo-pair",
+     "hazard": "level",
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "the level in dBu not measured"}
+    },
+    {
+     "name": "crossfeed",
+     "offset": "0x0A",
+     "encoding": "number",
+     "min": 0,
+     "max": 5,
+     "labels": [{"value": 0, "label": "off"}],
+     "link": "stereo-pair",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "volume-calibration",
+     "offset": "0x0B",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 100,
+     "min": -2400,
+     "max": 300,
+     "unit": "dB",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]},
+     "hazard": "level"
+    },
+    {"include": "channel-processing"}
+   ]
+  },
+  {
+   "name": "loopback",
+   "space": "loopback",
+   "instances": "outputs",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "loopback",
+     "encoding": "bool",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "taken before the output's volume, phase and mute"
+     }
+    }
+   ]
+  },
+  {
+   "name": "mixer-volume-pan",
+   "base": "0x2000",
+   "stride": "0x0040",
+   "instances": "outputs",
+   "params": [
+    {
+     "name": "input-volume",
+     "elements": "inputs",
+     "field": {"shift": 0, "width": 15, "signed": true},
+     "when": [{"shift": 15, "width": 1, "value": 0}],
+     "encoding": "number",
+     "scale": 10,
+     "min": -650,
+     "max": 60,
+     "minus_infinity": -650,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "a write to a pair's left input sets the right one's to -88.0 dB"
+     },
+     "labels": [{"value": -880, "label": "silent, set by the unit"}]
+    },
+    {
+     "name": "input-pan",
+     "elements": "inputs",
+     "field": {"shift": 0, "width": 15, "signed": true},
+     "when": [{"shift": 15, "width": 1, "value": 1}],
+     "encoding": "number",
+     "min": -100,
+     "max": 100,
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "in the unit's own mix a sine/cosine law per input channel, ignored in a mono submix"
+     }
+    }
+   ]
+  },
+  {
+   "name": "fx",
+   "base": "0x3000",
+   "params": [
+    {"name": "reverb", "encoding": "bool", "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}},
+    {
+     "name": "reverb-type",
+     "offset": "0x01",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "Small Room"},
+      {"value": 1, "label": "Medium Room"},
+      {"value": 2, "label": "Large Room"},
+      {"value": 3, "label": "Walls"},
+      {"value": 4, "label": "Shorty"},
+      {"value": 5, "label": "Attack"},
+      {"value": 6, "label": "Swagger"},
+      {"value": 7, "label": "Old School"},
+      {"value": 8, "label": "Echoistic"},
+      {"value": 9, "label": "8plus9"},
+      {"value": 10, "label": "Grand Wide"},
+      {"value": 11, "label": "Thicker"},
+      {"value": 12, "label": "Envelope"},
+      {"value": 13, "label": "Gated"},
+      {"value": 14, "label": "Space"}
+     ],
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "reverb-predelay",
+     "offset": "0x02",
+     "encoding": "number",
+     "min": 0,
+     "max": 999,
+     "unit": "ms",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "reverb-low-cut",
+     "offset": "0x03",
+     "encoding": "number",
+     "min": 20,
+     "max": 500,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "reverb-room-scale",
+     "offset": "0x04",
+     "encoding": "number",
+     "scale": 100,
+     "min": 50,
+     "max": 300,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "types 0 to 11 only"}
+    },
+    {
+     "name": "reverb-attack",
+     "offset": "0x05",
+     "encoding": "number",
+     "min": 5,
+     "max": 400,
+     "unit": "ms",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "type Envelope only"}
+    },
+    {
+     "name": "reverb-hold",
+     "offset": "0x06",
+     "encoding": "number",
+     "min": 5,
+     "max": 400,
+     "unit": "ms",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "types Envelope and Gated only"}
+    },
+    {
+     "name": "reverb-release",
+     "offset": "0x07",
+     "encoding": "number",
+     "min": 5,
+     "max": 500,
+     "unit": "ms",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "types Envelope and Gated only"}
+    },
+    {
+     "name": "reverb-high-cut",
+     "offset": "0x08",
+     "encoding": "number",
+     "min": 2000,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "reverb-time",
+     "offset": "0x09",
+     "encoding": "number",
+     "scale": 10,
+     "min": 1,
+     "max": 49,
+     "unit": "s",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "type Space only: -20 dB after 0.255 x the value, from 1 s up"
+     }
+    },
+    {
+     "name": "reverb-high-damp",
+     "offset": "0x0A",
+     "encoding": "number",
+     "min": 2000,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "type Space only"}
+    },
+    {
+     "name": "reverb-smooth",
+     "offset": "0x0B",
+     "encoding": "number",
+     "min": 0,
+     "max": 100,
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "a higher value makes the tail denser, slower to start and 2 to 3.5 dB louder; its decay stays"
+     }
+    },
+    {
+     "name": "reverb-volume",
+     "offset": "0x0C",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -650,
+     "max": 60,
+     "minus_infinity": -650,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "reverb-width",
+     "offset": "0x0D",
+     "encoding": "number",
+     "scale": 100,
+     "min": 0,
+     "max": 100,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {"name": "echo", "offset": "0x14", "encoding": "bool", "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}},
+    {
+     "name": "echo-type",
+     "offset": "0x15",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "Stereo Echo"},
+      {"value": 1, "label": "Stereo Cross"},
+      {"value": 2, "label": "Pong Echo"}
+     ],
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "echo-delay",
+     "offset": "0x16",
+     "encoding": "number",
+     "min": 0,
+     "max": 2000,
+     "unit": "ms",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "echo-feedback",
+     "offset": "0x17",
+     "encoding": "number",
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "hazard": "level",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "each repeat against the one before: 50 is -6 dB, at 100 the echo never decays"
+     }
+    },
+    {
+     "name": "echo-high-cut",
+     "offset": "0x18",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "off"},
+      {"value": 1, "label": "16 kHz"},
+      {"value": 2, "label": "12 kHz"},
+      {"value": 3, "label": "8 kHz"},
+      {"value": 4, "label": "4 kHz"},
+      {"value": 5, "label": "2 kHz"}
+     ],
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "the names are nominal: -3 dB at 9.7, 7.8, 5.7, 3.3 and 1.8 kHz"
+     }
+    },
+    {
+     "name": "echo-volume",
+     "offset": "0x19",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -650,
+     "max": 60,
+     "minus_infinity": -650,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "echo-width",
+     "offset": "0x1A",
+     "encoding": "number",
+     "scale": 100,
+     "min": 0,
+     "max": 100,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    }
+   ]
+  },
+  {
+   "name": "control-room",
+   "base": "0x3050",
+   "params": [
+    {
+     "name": "main-out",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "1/2"},
+      {"value": 1, "label": "3/4"},
+      {"value": 2, "label": "5/6"},
+      {"value": 3, "label": "7/8"},
+      {"value": 4, "label": "9/10"},
+      {"value": 5, "label": "11/12"},
+      {"value": 6, "label": "13/14"},
+      {"value": 7, "label": "15/16"},
+      {"value": 8, "label": "17/18"},
+      {"value": 9, "label": "19/20"}
+     ],
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "main-mono",
+     "offset": "0x01",
+     "encoding": "bool",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "(L + R) / 2 on both sides; in USB mode it stays on the pair that was main as it was switched on: after a change of main-out write 0, then 1"
+     }
+    },
+    {
+     "name": "mute-enable",
+     "offset": "0x03",
+     "encoding": "bool",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "while 0, muted outputs play"},
+     "hazard": "level"
+    },
+    {
+     "name": "dim-reduction",
+     "offset": "0x04",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -650,
+     "max": 0,
+     "minus_infinity": -650,
+     "unit": "dB",
+     "evidence": {"state": "verified", "tried_on": ["cc"]}
+    },
+    {
+     "name": "dim",
+     "offset": "0x05",
+     "encoding": "bool",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "a write dims nothing: the program lowers the level"
+     }
+    },
+    {
+     "name": "recall-volume",
+     "offset": "0x06",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -650,
+     "max": 0,
+     "minus_infinity": -650,
+     "unit": "dB",
+     "evidence": {"state": "verified", "tried_on": ["cc"]}
+    }
+   ]
+  },
+  {
+   "name": "recording",
+   "space": "clock-word",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "eq-and-dynamics",
+     "field": {"shift": 8, "width": 1},
+     "encoding": "bool",
+     "inverted": true,
+     "evidence": {
+      "state": "verified",
+      "note": "only the widest mask holds it: a write sets the other settings of that mask too"
+     }
+    }
+   ]
+  },
+  {
+   "name": "clock",
+   "base": "0x3060",
+   "params": [
+    {
+     "name": "clock-source",
+     "offset": "0x04",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "internal"},
+      {"value": 1, "label": "word clock"},
+      {"value": 2, "label": "SPDIF"},
+      {"value": 3, "label": "AES"},
+      {"value": 4, "label": "optical"}
+     ],
+     "evidence": {
+      "state": "partly",
+      "tried_on": ["cc"],
+      "note": "SPDIF only without a signal, AES and optical not tried; on word clock the unit follows the rate family, not the speed"
+     },
+     "hazard": "stream"
+    },
+    {
+     "name": "sample-rate",
+     "offset": "0x05",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "32 kHz", "number": 32000},
+      {"value": 1, "label": "44.1 kHz", "number": 44100},
+      {"value": 2, "label": "48 kHz", "number": 48000},
+      {"value": 3, "label": "64 kHz", "number": 64000},
+      {"value": 4, "label": "88.2 kHz", "number": 88200},
+      {"value": 5, "label": "96 kHz", "number": 96000},
+      {"value": 6, "label": "128 kHz", "number": 128000},
+      {"value": 7, "label": "176.4 kHz", "number": 176400},
+      {"value": 8, "label": "192 kHz", "number": 192000}
+     ],
+     "access": "read-only",
+     "evidence": {"state": "partly", "tried_on": ["cc"], "note": "44.1, 48 and 96 kHz seen, the other codes not tried"}
+    },
+    {
+     "name": "word-clock-out",
+     "offset": "0x06",
+     "encoding": "bool",
+     "evidence": {"state": "verified", "tried_on": ["cc"]}
+    },
+    {
+     "name": "word-clock-single-speed",
+     "offset": "0x07",
+     "encoding": "bool",
+     "evidence": {"state": "partly", "tried_on": ["cc"], "note": "effect on the output not measured"}
+    },
+    {
+     "name": "word-clock-termination",
+     "offset": "0x08",
+     "encoding": "bool",
+     "evidence": {"state": "partly", "tried_on": ["cc"], "note": "the load not measured"}
+    },
+    {
+     "name": "pitch",
+     "space": "pitch",
+     "addresses": 4,
+     "field": {"shift": 0, "width": 24},
+     "encoding": "rme-pitch-v1",
+     "scale": 1000,
+     "min": -5000,
+     "max": 5000,
+     "unit": "%",
+     "access": "write-only",
+     "hazard": "stream",
+     "evidence": {"state": "partly", "note": "effect on the unit's rate not measured"}
+    }
+   ]
+  },
+  {
+   "name": "hardware",
+   "base": "0x3070",
+   "params": [
+    {
+     "name": "optical-out",
+     "offset": "0x08",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "ADAT"}, {"value": 1, "label": "SPDIF"}],
+     "evidence": {"state": "verified", "tried_on": ["cc"]}
+    },
+    {
+     "name": "spdif-format",
+     "offset": "0x09",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "consumer"}, {"value": 1, "label": "professional"}],
+     "evidence": {"state": "partly", "tried_on": ["cc"], "note": "only its storing was tried"}
+    },
+    {
+     "name": "cc-mix",
+     "offset": "0x0B",
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "TotalMix App"},
+      {"value": 1, "label": "6 Ch. + Phones"},
+      {"value": 2, "label": "8 Ch. Playback"},
+      {"value": 3, "label": "20 Ch. Playback"}
+     ],
+     "access": "read-only",
+     "evidence": {"state": "verified", "tried_on": ["cc"]}
+    },
+    {
+     "name": "standalone-midi",
+     "offset": "0x0C",
+     "encoding": "bool",
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "effect not checked"}
+    },
+    {
+     "name": "standalone-arc",
+     "offset": "0x0D",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "volume"}, {"value": 1, "label": "1s op"}, {"value": 2, "label": "normal"}],
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "only 2 (normal) tried"}
+    },
+    {
+     "name": "lock-keys",
+     "offset": "0x0E",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "off"}, {"value": 1, "label": "keys"}, {"value": 2, "label": "all"}],
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "remap-keys",
+     "offset": "0x0F",
+     "encoding": "bool",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "dsp-load",
+     "offset": "0x10",
+     "field": {"shift": 0, "width": 8},
+     "encoding": "number",
+     "min": 0,
+     "max": 255,
+     "access": "read-only",
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "the unit of the number is not known"}
+    },
+    {
+     "name": "dsp-version",
+     "offset": "0x10",
+     "field": {"shift": 8, "width": 8},
+     "encoding": "number",
+     "min": 0,
+     "max": 255,
+     "access": "read-only",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    }
+   ]
+  },
+  {
+   "name": "durec",
+   "base": "0x3580",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "state",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "no medium"},
+      {"value": 1, "label": "file system error"},
+      {"value": 2, "label": "initializing"},
+      {"value": 3, "label": "reinitializing"},
+      {"value": 5, "label": "stopped"},
+      {"value": 6, "label": "recording"},
+      {"value": 10, "label": "playing"},
+      {"value": 11, "label": "paused"}
+     ],
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "codes 1 and 3 not seen"}
+    },
+    {
+     "name": "jumping",
+     "field": {"shift": 4, "width": 1},
+     "encoding": "number",
+     "min": 0,
+     "max": 1,
+     "evidence": {
+      "state": "partly",
+      "tried_on": ["cc", "usb"],
+      "note": "set for one report when playback starts, a seek lands or stop goes back to the start"
+     }
+    },
+    {
+     "name": "flag-5",
+     "field": {"shift": 5, "width": 1},
+     "encoding": "number",
+     "min": 0,
+     "max": 1,
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "meaning not known"}
+    },
+    {
+     "name": "position",
+     "field": {"shift": 8, "width": 8},
+     "encoding": "number",
+     "min": 0,
+     "max": 65,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "time",
+     "offset": "0x01",
+     "encoding": "number",
+     "min": 0,
+     "max": 65535,
+     "unit": "s",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "while stopped, the selected file's length"}
+    },
+    {
+     "name": "usb-errors",
+     "offset": "0x03",
+     "field": {"shift": 0, "width": 8},
+     "encoding": "number",
+     "min": 0,
+     "max": 255,
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "only 0 seen"}
+    },
+    {
+     "name": "usb-load",
+     "offset": "0x03",
+     "field": {"shift": 8, "width": 8},
+     "encoding": "number",
+     "min": 0,
+     "max": 255,
+     "unit": "%",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "can pass 100 %"}
+    },
+    {
+     "name": "total-space",
+     "offset": "0x04",
+     "encoding": "number",
+     "scale": 16,
+     "min": 0,
+     "max": 65535,
+     "unit": "GB",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "free-space",
+     "offset": "0x05",
+     "encoding": "number",
+     "scale": 16,
+     "min": 0,
+     "max": 65535,
+     "unit": "GB",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "files",
+     "offset": "0x06",
+     "encoding": "number",
+     "min": 0,
+     "max": 100,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "selected-file",
+     "offset": "0x07",
+     "encoding": "number",
+     "min": 0,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "next-file",
+     "offset": "0x08",
+     "field": {"shift": 0, "width": 12, "signed": true},
+     "encoding": "number",
+     "min": -1,
+     "max": 99,
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "only -1 (single) and 0 (repeat all) seen"}
+    },
+    {
+     "name": "play-mode",
+     "offset": "0x08",
+     "field": {"shift": 12, "width": 4},
+     "encoding": "enum",
+     "labels": "play-modes",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "remaining-time",
+     "offset": "0x09",
+     "encoding": "number",
+     "min": 0,
+     "max": 65535,
+     "unit": "s",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "0 while no channel is armed"}
+    },
+    {
+     "name": "entry",
+     "offset": "0x0A",
+     "encoding": "number",
+     "min": 0,
+     "max": 65535,
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "FFFF is the next recording; its name is stale"
+     }
+    },
+    {
+     "name": "file-name",
+     "offset": "0x0B",
+     "addresses": 4,
+     "encoding": "text",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "file-sample-rate",
+     "offset": "0x0F",
+     "field": {"shift": 0, "width": 8},
+     "encoding": "enum",
+     "labels": [
+      {"value": 0, "label": "32 kHz"},
+      {"value": 1, "label": "44.1 kHz"},
+      {"value": 2, "label": "48 kHz"},
+      {"value": 3, "label": "64 kHz"},
+      {"value": 4, "label": "88.2 kHz"},
+      {"value": 5, "label": "96 kHz"},
+      {"value": 6, "label": "128 kHz"},
+      {"value": 7, "label": "176.4 kHz"},
+      {"value": 8, "label": "192 kHz"}
+     ],
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "only 48 kHz seen"}
+    },
+    {
+     "name": "file-channels",
+     "offset": "0x0F",
+     "field": {"shift": 8, "width": 8},
+     "encoding": "number",
+     "min": 0,
+     "max": 255,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "file-length",
+     "offset": "0x10",
+     "encoding": "number",
+     "min": 0,
+     "max": 65535,
+     "unit": "s",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    }
+   ]
+  },
+  {
+   "name": "durec-control",
+   "base": "0x3E9A",
+   "access": "command",
+   "params": [
+    {
+     "name": "transport",
+     "encoding": "enum",
+     "labels": [
+      {"value": 33056, "label": "stop recording"},
+      {"value": 33057, "label": "stop"},
+      {"value": 33058, "label": "record"},
+      {"value": 33059, "label": "play/pause"}
+     ],
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "play toggles with pause; stop twice goes to the start; stop recording does not end a playback"
+     }
+    },
+    {
+     "name": "delete",
+     "offset": "0x01",
+     "field": {"shift": 0, "width": 8},
+     "when": [{"shift": 15, "width": 1, "value": 1}],
+     "encoding": "number",
+     "min": 0,
+     "max": 99,
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "only the selected file; another index does nothing"
+     },
+     "hazard": "stored-data"
+    },
+    {
+     "name": "select-file",
+     "offset": "0x02",
+     "field": {"shift": 0, "width": 8},
+     "when": [{"shift": 15, "width": 1, "value": 1}],
+     "encoding": "number",
+     "min": 0,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "seek",
+     "offset": "0x03",
+     "field": {"shift": 0, "width": 15},
+     "encoding": "number",
+     "min": 0,
+     "max": 32767,
+     "unit": "s",
+     "evidence": {
+      "state": "partly",
+      "tried_on": ["cc", "usb"],
+      "note": "past the end goes to the end; tried on a short file only"
+     }
+    },
+    {
+     "name": "skip",
+     "offset": "0x04",
+     "encoding": "enum",
+     "labels": [{"value": 0, "label": "previous"}, {"value": 1, "label": "next"}],
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "no wrap at the ends"}
+    },
+    {
+     "name": "play-mode",
+     "offset": "0x06",
+     "field": {"shift": 0, "width": 4},
+     "when": [{"shift": 15, "width": 1, "value": 1}],
+     "encoding": "enum",
+     "labels": "play-modes",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    }
+   ]
+  },
+  {
+   "name": "arc-keys",
+   "base": "0x3084",
+   "stride": "0x00",
+   "instances": "arc-keys",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "held",
+     "field": {"shift": 0, "width": 1, "per_instance": 1},
+     "encoding": "bool",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "class compliant, while the unit is alone, the Snap keys load its setups"
+     }
+    }
+   ]
+  },
+  {
+   "name": "arc-footswitch",
+   "base": "0x3084",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "closed",
+     "field": {"shift": 15, "width": 1},
+     "encoding": "bool",
+     "evidence": {"state": "verified", "tried_on": ["cc"], "note": "ignored while the unit is alone"}
+    }
+   ]
+  },
+  {
+   "name": "arc-wheel",
+   "base": "0x3083",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "steps",
+     "field": {"shift": 8, "width": 6, "signed": true},
+     "encoding": "number",
+     "min": -32,
+     "max": 31,
+     "evidence": {
+      "state": "partly",
+      "tried_on": ["cc", "usb"],
+      "note": "up to 3 steps in a word seen; the unit turns its main volume by itself, by more than 0.5 dB a step on a fast turn; bit 15 varies"
+     }
+    }
+   ]
+  },
+  {
+   "name": "unit-keys",
+   "base": "0x3086",
+   "access": "read-only",
+   "note": "notified only",
+   "params": [
+    {
+     "name": "key",
+     "encoding": "enum",
+     "labels": [
+      {"value": 1, "label": "key A (MIC/GAIN)"},
+      {"value": 2, "label": "key B (REC/PLAY)"},
+      {"value": 4, "label": "key C (CHAN/MIX)"},
+      {"value": 8, "label": "key D (SETUP/REV)"},
+      {"value": 16, "label": "released"}
+     ],
+     "evidence": {"state": "verified", "tried_on": ["cc"], "note": "the release comes 18 ms after the key"}
+    }
+   ]
+  },
+  {
+   "name": "cue",
+   "base": "0x3E00",
+   "access": "write-only",
+   "note": "one write holds both outputs; no cue is 255 in both",
+   "params": [
+    {
+     "name": "cue-to",
+     "field": {"shift": 0, "width": 8},
+     "encoding": "number",
+     "min": 0,
+     "max": 255,
+     "labels": [{"value": 255, "label": "none"}],
+     "hazard": "level",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "outputs count from 0; the output after cue-to plays the one after cue-from, so left to left cues a stereo pair, left to right plays the left signal on the right output alone, right to left plays the right one on both; the cued signal is taken before its volume and mute, those of cue-to act"
+     }
+    },
+    {
+     "name": "cue-from",
+     "field": {"shift": 8, "width": 8},
+     "encoding": "number",
+     "min": 0,
+     "max": 255,
+     "labels": [{"value": 255, "label": "none"}],
+     "hazard": "level",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc", "usb"],
+      "note": "in USB mode none with an output in cue-to silences that pair"
+     }
+    }
+   ]
+  },
+  {
+   "name": "arc-leds",
+   "base": "0x3E02",
+   "stride": "0x00",
+   "instances": "arc-keys",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "lit",
+     "field": {"shift": 0, "width": 1, "per_instance": 1},
+     "encoding": "bool",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    }
+   ]
+  },
+  {
+   "name": "setups",
+   "base": "0x3E06",
+   "access": "command",
+   "params": [
+    {
+     "name": "store",
+     "field": {"shift": 0, "width": 4},
+     "when": [{"shift": 4, "width": 12, "value": 145}],
+     "encoding": "number",
+     "min": 1,
+     "max": 6,
+     "hazard": "stored-data",
+     "mapping": {"pieces": [{"from": 0, "to": 5, "value": 1}]},
+     "evidence": {"state": "verified", "tried_on": ["cc"]}
+    }
+   ]
+  },
+  {
+   "name": "dynamics-levels",
+   "base": "0x3180",
+   "pairs": ["inputs", "outputs"],
+   "access": "read-only",
+   "note": "channel pairs: inputs, then outputs",
+   "params": [
+    {
+     "name": "left",
+     "field": {"shift": 8, "width": 8, "signed": true},
+     "encoding": "number",
+     "min": -128,
+     "max": 127,
+     "evidence": {
+      "state": "partly",
+      "tried_on": ["cc", "usb"],
+      "note": "about 0.84 dB a step: F3 (hex) at -10 dBFS, C1 at -58 dBFS, 70 in silence"
+     }
+    },
+    {
+     "name": "right",
+     "field": {"shift": 0, "width": 8, "signed": true},
+     "encoding": "number",
+     "min": -128,
+     "max": 127,
+     "evidence": {
+      "state": "partly",
+      "tried_on": ["cc", "usb"],
+      "note": "about 0.84 dB a step: F3 (hex) at -10 dBFS, C1 at -58 dBFS, 70 in silence"
+     }
+    }
+   ]
+  },
+  {
+   "name": "autolevel-gains",
+   "base": "0x3380",
+   "pairs": ["inputs", "outputs"],
+   "access": "read-only",
+   "note": "channel pairs: inputs, then outputs",
+   "params": [
+    {
+     "name": "left",
+     "field": {"shift": 8, "width": 8, "signed": true},
+     "encoding": "number",
+     "scale": 2,
+     "min": -128,
+     "max": 127,
+     "unit": "dB",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "right",
+     "field": {"shift": 0, "width": 8, "signed": true},
+     "encoding": "number",
+     "scale": 2,
+     "min": -128,
+     "max": 127,
+     "unit": "dB",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    }
+   ]
+  },
+  {
+   "name": "unit-clock",
+   "base": "0x3E08",
+   "access": "write-only",
+   "note": "one write holds the minute and the hour, another one the day, the month and the year",
+   "params": [
+    {
+     "name": "minute",
+     "field": {"shift": 0, "width": 8},
+     "encoding": "number",
+     "min": 0,
+     "max": 59,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "hour",
+     "field": {"shift": 8, "width": 8},
+     "encoding": "number",
+     "min": 0,
+     "max": 23,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "day",
+     "offset": "0x01",
+     "field": {"shift": 0, "width": 5},
+     "encoding": "number",
+     "min": 1,
+     "max": 31,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "month",
+     "offset": "0x01",
+     "field": {"shift": 5, "width": 4},
+     "encoding": "number",
+     "min": 1,
+     "max": 12,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "year",
+     "offset": "0x01",
+     "field": {"shift": 9, "width": 5},
+     "encoding": "number",
+     "min": 2000,
+     "max": 2031,
+     "mapping": {"pieces": [{"from": 0, "to": 31, "value": 2000}]},
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    }
+   ]
+  },
+  {
+   "name": "input-names",
+   "base": "0x3200",
+   "stride": "0x0008",
+   "instances": "inputs",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "name",
+     "addresses": 6,
+     "encoding": "text",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc"],
+      "note": "zeros show the fixed name; not in the dump; a name of 12 characters, without a zero, not tried"
+     }
+    }
+   ]
+  },
+  {
+   "name": "output-names",
+   "base": "0x32A0",
+   "stride": "0x0008",
+   "instances": "outputs",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "name",
+     "addresses": 6,
+     "encoding": "text",
+     "evidence": {
+      "state": "verified",
+      "tried_on": ["cc"],
+      "note": "zeros show the fixed name; not in the dump; a name of 12 characters, without a zero, not tried"
+     }
+    }
+   ]
+  },
+  {
+   "name": "room-eq",
+   "base": "0x35D0",
+   "stride": "0x0020",
+   "instances": "outputs",
+   "write": {"base": "0x3400"},
+   "params": [
+    {
+     "name": "delay",
+     "encoding": "number",
+     "scale": 100,
+     "min": 0,
+     "max": 4250,
+     "unit": "ms",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "acts also while room-eq is off"}
+    },
+    {
+     "name": "room-eq",
+     "offset": "0x01",
+     "encoding": "bool",
+     "link": "stereo-pair",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"], "note": "the link was tried with SW 36"}
+    },
+    {
+     "name": "band1-type",
+     "offset": "0x02",
+     "encoding": "enum",
+     "labels": "first-band-types",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band1-gain",
+     "offset": "0x03",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -200,
+     "max": 200,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band1-frequency",
+     "offset": "0x04",
+     "encoding": "number",
+     "min": 20,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band1-q",
+     "offset": "0x05",
+     "encoding": "number",
+     "scale": 10,
+     "min": 4,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band2-gain",
+     "offset": "0x06",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -200,
+     "max": 200,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band2-frequency",
+     "offset": "0x07",
+     "encoding": "number",
+     "min": 20,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band2-q",
+     "offset": "0x08",
+     "encoding": "number",
+     "scale": 10,
+     "min": 4,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band3-gain",
+     "offset": "0x09",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -200,
+     "max": 200,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band3-frequency",
+     "offset": "0x0A",
+     "encoding": "number",
+     "min": 20,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band3-q",
+     "offset": "0x0B",
+     "encoding": "number",
+     "scale": 10,
+     "min": 4,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band4-gain",
+     "offset": "0x0C",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -200,
+     "max": 200,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band4-frequency",
+     "offset": "0x0D",
+     "encoding": "number",
+     "min": 20,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band4-q",
+     "offset": "0x0E",
+     "encoding": "number",
+     "scale": 10,
+     "min": 4,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band5-gain",
+     "offset": "0x0F",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -200,
+     "max": 200,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band5-frequency",
+     "offset": "0x10",
+     "encoding": "number",
+     "min": 20,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band5-q",
+     "offset": "0x11",
+     "encoding": "number",
+     "scale": 10,
+     "min": 4,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band6-gain",
+     "offset": "0x12",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -200,
+     "max": 200,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band6-frequency",
+     "offset": "0x13",
+     "encoding": "number",
+     "min": 20,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band6-q",
+     "offset": "0x14",
+     "encoding": "number",
+     "scale": 10,
+     "min": 4,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band7-gain",
+     "offset": "0x15",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -200,
+     "max": 200,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band7-frequency",
+     "offset": "0x16",
+     "encoding": "number",
+     "min": 20,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band7-q",
+     "offset": "0x17",
+     "encoding": "number",
+     "scale": 10,
+     "min": 4,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band8-type",
+     "offset": "0x18",
+     "encoding": "enum",
+     "labels": "last-band-types",
+     "evidence": {"state": "partly", "tried_on": ["cc", "usb"], "note": "effect not measured"}
+    },
+    {
+     "name": "band8-gain",
+     "offset": "0x19",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -200,
+     "max": 200,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band8-frequency",
+     "offset": "0x1A",
+     "encoding": "number",
+     "min": 20,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band8-q",
+     "offset": "0x1B",
+     "encoding": "number",
+     "scale": 10,
+     "min": 4,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band9-type",
+     "offset": "0x1C",
+     "encoding": "enum",
+     "labels": "last-band-types",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band9-gain",
+     "offset": "0x1D",
+     "field": {"shift": 0, "width": 16, "signed": true},
+     "encoding": "number",
+     "scale": 10,
+     "min": -200,
+     "max": 200,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band9-frequency",
+     "offset": "0x1E",
+     "encoding": "number",
+     "min": 20,
+     "max": 20000,
+     "unit": "Hz",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "band9-q",
+     "offset": "0x1F",
+     "encoding": "number",
+     "scale": 10,
+     "min": 4,
+     "max": 99,
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    }
+   ]
+  },
+  {
+   "name": "mixer-gains",
+   "base": "0x4000",
+   "stride": "0x0040",
+   "instances": "outputs",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "input-gain",
+     "elements": "inputs",
+     "encoding": "rme-gain-v1",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]},
+     "hazard": "level"
+    },
+    {
+     "name": "playback-gain",
+     "offset": "0x20",
+     "elements": "playbacks",
+     "encoding": "rme-gain-v1",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]},
+     "hazard": "level"
+    }
+   ]
+  },
+  {
+   "name": "playback-fx-sends",
+   "base": "0x47A0",
+   "instances": "playbacks",
+   "access": "write-only",
+   "params": [
+    {
+     "name": "fx-send-left",
+     "encoding": "rme-gain-v1",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    },
+    {
+     "name": "fx-send-right",
+     "offset": "0x40",
+     "encoding": "rme-gain-v1",
+     "hazard": "level",
+     "evidence": {"state": "verified", "tried_on": ["cc", "usb"]}
+    }
+   ]
+  }
+ ],
+ "reserved": [
+  {
+   "first": "0x0004",
+   "count": 1,
+   "instances": "inputs",
+   "stride": "0x0040",
+   "note": "10 on every input; meaning unknown"
+  },
+  {
+   "first": "0x0506",
+   "count": 1,
+   "instances": "outputs",
+   "stride": "0x0040",
+   "note": "10 on outputs 1-18, 0 on 19 and 20; meaning unknown"
+  },
+  {"first": "0x2FC0", "count": 1, "note": "dump end marker (session)"},
+  {"first": "0x3052", "count": 1, "note": "takes 0 to 2; meaning unknown"},
+  {"first": "0x307A", "count": 1, "note": "1 in class-compliant mode, 0 in USB mode; meaning unknown"},
+  {"first": "0x3081", "count": 2, "note": "DSP functions available and DSP status, sent all the time"},
+  {"first": "0x3087", "count": 1, "note": "sent while a crossfeed is on; meaning unknown"},
+  {"first": "0x3582", "count": 1, "note": "DURec status; meaning unknown"},
+  {"first": "0x3E04", "count": 1, "note": "dump request (session)"},
+  {"first": "0x3F00", "count": 1, "note": "keepalive (session)"}
+ ],
+ "cc_mix": {
+  "param": "hardware/cc-mix",
+  "routes": [
+   {"setting": 0, "playback": "PB 1", "outputs": ["Line 1"]},
+   {"setting": 0, "playback": "PB 2", "outputs": ["Line 2"]},
+   {"setting": 0, "playback": "PB 3", "outputs": ["Line 3"]},
+   {"setting": 0, "playback": "PB 4", "outputs": ["Line 4"]},
+   {"setting": 0, "playback": "PB 5", "outputs": ["Line 5", "ADAT 5"]},
+   {"setting": 0, "playback": "PB 6", "outputs": ["Line 6", "ADAT 6"]},
+   {"setting": 0, "playback": "PB 7", "outputs": ["Phones 7"]},
+   {"setting": 0, "playback": "PB 8", "outputs": ["Phones 8"]},
+   {"setting": 0, "playback": "PB 9", "outputs": ["SPDIF L"]},
+   {"setting": 0, "playback": "PB 10", "outputs": ["SPDIF R"]},
+   {"setting": 0, "playback": "PB 11", "outputs": ["AES L"]},
+   {"setting": 0, "playback": "PB 12", "outputs": ["AES R"]},
+   {"setting": 0, "playback": "PB 13", "outputs": ["ADAT 1"]},
+   {"setting": 0, "playback": "PB 14", "outputs": ["ADAT 2"]},
+   {"setting": 0, "playback": "PB 15", "outputs": ["ADAT 3"]},
+   {"setting": 0, "playback": "PB 16", "outputs": ["ADAT 4"]},
+   {"setting": 1, "playback": "PB 1", "outputs": ["Line 1", "Phones 7", "SPDIF L", "ADAT 1"]},
+   {"setting": 1, "playback": "PB 2", "outputs": ["Line 2", "Phones 8", "SPDIF R", "ADAT 2"]},
+   {"setting": 1, "playback": "PB 3", "outputs": ["Line 3", "AES L", "ADAT 3"]},
+   {"setting": 1, "playback": "PB 4", "outputs": ["Line 4", "AES R", "ADAT 4"]},
+   {"setting": 1, "playback": "PB 5", "outputs": ["Line 5", "ADAT 5"]},
+   {"setting": 1, "playback": "PB 6", "outputs": ["Line 6", "ADAT 6"]},
+   {"setting": 1, "playback": "PB 7", "outputs": ["ADAT 7"]},
+   {"setting": 1, "playback": "PB 8", "outputs": ["ADAT 8"]},
+   {"setting": 2, "playback": "PB 1", "outputs": ["Line 1", "SPDIF L", "ADAT 1"]},
+   {"setting": 2, "playback": "PB 2", "outputs": ["Line 2", "SPDIF R", "ADAT 2"]},
+   {"setting": 2, "playback": "PB 3", "outputs": ["Line 3", "AES L", "ADAT 3"]},
+   {"setting": 2, "playback": "PB 4", "outputs": ["Line 4", "AES R", "ADAT 4"]},
+   {"setting": 2, "playback": "PB 5", "outputs": ["Line 5", "ADAT 5"]},
+   {"setting": 2, "playback": "PB 6", "outputs": ["Line 6", "ADAT 6"]},
+   {"setting": 2, "playback": "PB 7", "outputs": ["Phones 7", "ADAT 7"]},
+   {"setting": 2, "playback": "PB 8", "outputs": ["Phones 8", "ADAT 8"]},
+   {"setting": 3, "playback": "PB 1", "outputs": ["Line 1"]},
+   {"setting": 3, "playback": "PB 2", "outputs": ["Line 2"]},
+   {"setting": 3, "playback": "PB 3", "outputs": ["Line 3"]},
+   {"setting": 3, "playback": "PB 4", "outputs": ["Line 4"]},
+   {"setting": 3, "playback": "PB 5", "outputs": ["Line 5"]},
+   {"setting": 3, "playback": "PB 6", "outputs": ["Line 6"]},
+   {"setting": 3, "playback": "PB 7", "outputs": ["Phones 7"]},
+   {"setting": 3, "playback": "PB 8", "outputs": ["Phones 8"]},
+   {"setting": 3, "playback": "PB 9", "outputs": ["SPDIF L"]},
+   {"setting": 3, "playback": "PB 10", "outputs": ["SPDIF R"]},
+   {"setting": 3, "playback": "PB 11", "outputs": ["AES L"]},
+   {"setting": 3, "playback": "PB 12", "outputs": ["AES R"]},
+   {"setting": 3, "playback": "PB 13", "outputs": ["ADAT 1"]},
+   {"setting": 3, "playback": "PB 14", "outputs": ["ADAT 2"]},
+   {"setting": 3, "playback": "PB 15", "outputs": ["ADAT 3"]},
+   {"setting": 3, "playback": "PB 16", "outputs": ["ADAT 4"]},
+   {"setting": 3, "playback": "PB 17", "outputs": ["ADAT 5"]},
+   {"setting": 3, "playback": "PB 18", "outputs": ["ADAT 6"]},
+   {"setting": 3, "playback": "PB 19", "outputs": ["ADAT 7"]},
+   {"setting": 3, "playback": "PB 20", "outputs": ["ADAT 8"]}
+  ],
+  "evidence": {"state": "verified", "tried_on": ["cc"], "note": "every copy at unity gain"}
+ }
+}

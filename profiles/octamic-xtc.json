@@ -1,0 +1,984 @@
+{
+ "format": "rme-unit-profile",
+ "format_version": 2,
+ "status": "sketch",
+ "unit": {"id": "octamic-xtc", "name": "OctaMic XTC"},
+ "firmware": ["SW 26/47"],
+ "transports": [
+  {
+   "id": "cc",
+   "mode": "class-compliant",
+   "usb": {"vendor": "0x0424", "product": "0x3FDA", "product_prefix": "OctaMic XTC"},
+   "midi": {
+    "port_index": "set-on-unit",
+    "header": "F0 00 20 0D 69",
+    "device_ids": [0, 8],
+    "broadcast_id": {"id": "0x7F", "evidence": {"state": "partly", "note": "tried for reads, with the id at 0 only"}}
+   },
+   "session": "remote",
+   "spaces": {"parameters": {"by": "parameter-sysex", "set": "20", "answer": "30"}},
+   "audio": {
+    "path": "usb-audio-class",
+    "capture": "recordings",
+    "playback": "playbacks",
+    "speeds": [
+     {
+      "rates": [44100, 48000],
+      "widths": [24, 16, 4],
+      "capture_widths": [24, 16, 8],
+      "capture": [[0, 24]],
+      "playback": [[0, 24]]
+     },
+     {
+      "rates": [88200, 96000],
+      "widths": [24, 16, 4],
+      "capture_widths": [24, 16, 8],
+      "capture": [[0, 24]],
+      "playback": [[0, 24]]
+     },
+     {
+      "rates": [176400, 192000],
+      "widths": [24, 16, 4],
+      "capture_widths": [24, 16, 8],
+      "capture": [[0, 8]],
+      "playback": [[0, 4]]
+     }
+    ],
+    "evidence": {
+     "state": "partly",
+     "note": "at 96 kHz playbacks 1 to 4 came back over ADAT, each on two recordings four apart, the others not tried; at 192 kHz recordings 9 to 24 stay empty, the playbacks not tried; no 32, 64 and 128 kHz over USB"
+    }
+   },
+   "evidence": {
+    "state": "verified",
+    "note": "the vendor id is the USB chip maker's: check the product string too, which ends with the serial number in brackets"
+   }
+  }
+ ],
+ "sessions": {
+  "remote": {
+   "reads": [
+    {
+     "id": "all",
+     "send": "10",
+     "answers": [0, 32],
+     "evidence": {"state": "verified", "note": "the answer is whole within 58 ms"}
+    },
+    {"id": "levels", "send": "11", "answers": [26, 6], "evidence": {"state": "verified", "note": "whole within 29 ms"}},
+    {
+     "id": "changes",
+     "send": "12",
+     "answers": [0, 25],
+     "evidence": {"state": "verified", "note": "only what changed since the last one; whole within 27 ms"}
+    }
+   ],
+   "changes": "polled",
+   "one_at_a_time": {"answer_ms": 200}
+  }
+ },
+ "channel_lists": {
+  "inputs": {
+   "channels": [
+    {"name": "Mic 1", "kind": "mic"},
+    {"name": "Mic 2", "kind": "mic"},
+    {"name": "Mic 3", "kind": "mic"},
+    {"name": "Mic 4", "kind": "mic"},
+    {"name": "Mic 5", "kind": "mic-inst"},
+    {"name": "Mic 6", "kind": "mic-inst"},
+    {"name": "Mic 7", "kind": "mic-inst"},
+    {"name": "Mic 8", "kind": "mic-inst"}
+   ],
+   "evidence": {"state": "verified"}
+  },
+  "outputs": {
+   "channels": [{"name": "Phones 1", "kind": "phones"}, {"name": "Phones 2", "kind": "phones"}],
+   "evidence": {"state": "verified"}
+  },
+  "recordings": {
+   "channels": [
+    {"name": "Rec 1", "port_name": "Mic 1"},
+    {"name": "Rec 2", "port_name": "Mic 2"},
+    {"name": "Rec 3", "port_name": "Mic 3"},
+    {"name": "Rec 4", "port_name": "Mic 4"},
+    {"name": "Rec 5", "port_name": "Mic 5"},
+    {"name": "Rec 6", "port_name": "Mic 6"},
+    {"name": "Rec 7", "port_name": "Mic 7"},
+    {"name": "Rec 8", "port_name": "Mic 8"},
+    {"name": "Rec 9"},
+    {"name": "Rec 10"},
+    {"name": "Rec 11"},
+    {"name": "Rec 12"},
+    {"name": "Rec 13"},
+    {"name": "Rec 14"},
+    {"name": "Rec 15"},
+    {"name": "Rec 16"},
+    {"name": "Rec 17"},
+    {"name": "Rec 18"},
+    {"name": "Rec 19"},
+    {"name": "Rec 20"},
+    {"name": "Rec 21"},
+    {"name": "Rec 22"},
+    {"name": "Rec 23"},
+    {"name": "Rec 24"}
+   ],
+   "evidence": {
+    "state": "verified",
+    "note": "1 to 8 are the inputs, 9 to 24 what routing/rec-9-16 and rec-17-24 send there"
+   }
+  },
+  "playbacks": {
+   "channels": [
+    {"name": "PB 1"},
+    {"name": "PB 2"},
+    {"name": "PB 3"},
+    {"name": "PB 4"},
+    {"name": "PB 5"},
+    {"name": "PB 6"},
+    {"name": "PB 7"},
+    {"name": "PB 8"},
+    {"name": "PB 9"},
+    {"name": "PB 10"},
+    {"name": "PB 11"},
+    {"name": "PB 12"},
+    {"name": "PB 13"},
+    {"name": "PB 14"},
+    {"name": "PB 15"},
+    {"name": "PB 16"},
+    {"name": "PB 17"},
+    {"name": "PB 18"},
+    {"name": "PB 19"},
+    {"name": "PB 20"},
+    {"name": "PB 21"},
+    {"name": "PB 22"},
+    {"name": "PB 23"},
+    {"name": "PB 24"}
+   ],
+   "evidence": {"state": "verified", "note": "playback k is PB k of the routing's sources"}
+  },
+  "gain-groups": {
+   "channels": [{"name": "Group 1"}, {"name": "Group 2"}, {"name": "Group 3"}, {"name": "Group 4"}],
+   "evidence": {"state": "verified"}
+  }
+ },
+ "label_sets": {
+  "routing-sources": [
+   {"value": 0, "label": "Mic 1-8"},
+   {"value": 1, "label": "ADAT In"},
+   {"value": 2, "label": "AES In"},
+   {"value": 3, "label": "MADI 1-8"},
+   {"value": 4, "label": "MADI 9-16"},
+   {"value": 5, "label": "MADI 17-24"},
+   {"value": 6, "label": "MADI 25-32"},
+   {"value": 7, "label": "MADI 33-40"},
+   {"value": 8, "label": "MADI 41-48"},
+   {"value": 9, "label": "MADI 49-56"},
+   {"value": 10, "label": "MADI 57-64"},
+   {"value": 11, "label": "PB 1-8"},
+   {"value": 12, "label": "PB 5-12"},
+   {"value": 13, "label": "PB 9-16"},
+   {"value": 14, "label": "PB 13-20"},
+   {"value": 15, "label": "PB 17-24"}
+  ],
+  "midi-sources": [
+   {"value": 0, "label": "off"},
+   {"value": 1, "label": "USB 1"},
+   {"value": 2, "label": "USB 2"},
+   {"value": 3, "label": "MADI in"},
+   {"value": 4, "label": "DIN in"},
+   {"value": 5, "label": "control"}
+  ]
+ },
+ "blocks": [
+  {
+   "name": "inputs",
+   "space": "parameters",
+   "instances": "inputs",
+   "params": [
+    {
+     "name": "gain",
+     "field": {"shift": 0, "width": 6},
+     "encoding": "number",
+     "set_flags": "0x01",
+     "min": 0,
+     "max": 65,
+     "unit": "dB",
+     "hazard": "level",
+     "mapping": {"pieces": [{"from": 0, "to": 0, "value": 0}, {"from": 1, "to": 56, "value": 10}]},
+     "floor": {"while": "hi-z", "min": 10, "kept_by": "unit"},
+     "evidence": {
+      "state": "partly",
+      "note": "hi-z lifts 0 dB to 10 dB, and one write of 0 dB with hi-z off leaves 10 dB; codes 57 to 63 not known; the amplification not measured"
+     }
+    },
+    {
+     "name": "phase",
+     "field": {"shift": 6, "width": 1},
+     "encoding": "bool",
+     "set_flags": "0x02",
+     "evidence": {"state": "partly", "note": "polarity not measured"}
+    },
+    {
+     "name": "mute",
+     "field": {"shift": 7, "width": 1},
+     "encoding": "bool",
+     "set_flags": "0x04",
+     "hazard": "level",
+     "evidence": {"state": "verified"}
+    },
+    {
+     "name": "autoset",
+     "field": {"shift": 8, "width": 1},
+     "encoding": "bool",
+     "set_flags": "0x08",
+     "evidence": {
+      "state": "verified",
+      "note": "the unit lowers the gain by itself; while the channel's gain group is on, the group's autoset counts"
+     }
+    },
+    {
+     "name": "phantom-power",
+     "field": {"shift": 9, "width": 1},
+     "encoding": "bool",
+     "set_flags": "0x10",
+     "hazard": "equipment",
+     "evidence": {"state": "verified"}
+    },
+    {
+     "name": "pad",
+     "field": {"shift": 10, "width": 1},
+     "encoding": "bool",
+     "set_flags": "0x20",
+     "kinds": ["mic"],
+     "hazard": "level",
+     "evidence": {"state": "partly", "note": "the attenuation, 20 dB by the manual, not measured"}
+    },
+    {
+     "name": "hi-z",
+     "field": {"shift": 10, "width": 1},
+     "encoding": "bool",
+     "set_flags": "0x20",
+     "kinds": ["mic-inst"],
+     "evidence": {"state": "partly", "note": "the change of input not measured"}
+    },
+    {
+     "name": "gain-group",
+     "field": {"shift": 11, "width": 3},
+     "encoding": "enum",
+     "set_flags": "0x40",
+     "labels": [
+      {"value": 0, "label": "off"},
+      {"value": 1, "label": "1"},
+      {"value": 2, "label": "2"},
+      {"value": 3, "label": "3"},
+      {"value": 4, "label": "4"}
+     ],
+     "evidence": {"state": "partly", "note": "group 3 only read"}
+    }
+   ]
+  },
+  {
+   "name": "outputs",
+   "space": "parameters",
+   "base": "0x08",
+   "stride": "0x03",
+   "instances": "outputs",
+   "params": [
+    {
+     "name": "volume",
+     "field": {"shift": 0, "width": 14},
+     "encoding": "tenths-v1",
+     "scale": 10,
+     "min": -650,
+     "max": 60,
+     "unit": "dB",
+     "hazard": "level",
+     "evidence": {"state": "partly", "note": "no value is silence, mute is; not measured at the socket"}
+    },
+    {
+     "name": "balance",
+     "offset": "0x01",
+     "field": {"shift": 0, "width": 8},
+     "encoding": "sign-magnitude",
+     "min": -100,
+     "max": 100,
+     "evidence": {"state": "partly", "note": "negative is left; not measured at the socket"}
+    },
+    {
+     "name": "source",
+     "offset": "0x02",
+     "field": {"shift": 0, "width": 8},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": [
+      {"value": 0, "label": "Play 1/2"},
+      {"value": 1, "label": "Play 3/4"},
+      {"value": 2, "label": "Mic 1"},
+      {"value": 3, "label": "Mic 2"},
+      {"value": 4, "label": "Mic 3"},
+      {"value": 5, "label": "Mic 4"},
+      {"value": 6, "label": "Mic 5"},
+      {"value": 7, "label": "Mic 6"},
+      {"value": 8, "label": "Mic 7"},
+      {"value": 9, "label": "Mic 8"},
+      {"value": 10, "label": "Mic 1/2"},
+      {"value": 11, "label": "Mic 3/4"},
+      {"value": 12, "label": "Mic 5/6"},
+      {"value": 13, "label": "Mic 7/8"},
+      {"value": 14, "label": "Mic 1-8"},
+      {"value": 15, "label": "Mic 1-8S"},
+      {"value": 16, "label": "ADAT 1"},
+      {"value": 17, "label": "ADAT 2"},
+      {"value": 18, "label": "ADAT 3"},
+      {"value": 19, "label": "ADAT 4"},
+      {"value": 20, "label": "ADAT 5"},
+      {"value": 21, "label": "ADAT 6"},
+      {"value": 22, "label": "ADAT 7"},
+      {"value": 23, "label": "ADAT 8"},
+      {"value": 24, "label": "ADAT 1/2"},
+      {"value": 25, "label": "ADAT 3/4"},
+      {"value": 26, "label": "ADAT 5/6"},
+      {"value": 27, "label": "ADAT 7/8"},
+      {"value": 28, "label": "AES 1"},
+      {"value": 29, "label": "AES 2"},
+      {"value": 30, "label": "AES 3"},
+      {"value": 31, "label": "AES 4"},
+      {"value": 32, "label": "AES 5"},
+      {"value": 33, "label": "AES 6"},
+      {"value": 34, "label": "AES 7"},
+      {"value": 35, "label": "AES 8"},
+      {"value": 36, "label": "AES 1/2"},
+      {"value": 37, "label": "AES 3/4"},
+      {"value": 38, "label": "AES 5/6"},
+      {"value": 39, "label": "AES 7/8"},
+      {"value": 40, "label": "MADI 1"},
+      {"value": 41, "label": "MADI 2"},
+      {"value": 42, "label": "MADI 3"},
+      {"value": 43, "label": "MADI 4"},
+      {"value": 44, "label": "MADI 5"},
+      {"value": 45, "label": "MADI 6"},
+      {"value": 46, "label": "MADI 7"},
+      {"value": 47, "label": "MADI 8"},
+      {"value": 48, "label": "MADI 1/2"},
+      {"value": 49, "label": "MADI 3/4"},
+      {"value": 50, "label": "MADI 5/6"},
+      {"value": 51, "label": "MADI 7/8"},
+      {"value": 52, "label": "MADI 9"},
+      {"value": 53, "label": "MADI 10"},
+      {"value": 54, "label": "MADI 11"},
+      {"value": 55, "label": "MADI 12"},
+      {"value": 56, "label": "MADI 13"},
+      {"value": 57, "label": "MADI 14"},
+      {"value": 58, "label": "MADI 15"},
+      {"value": 59, "label": "MADI 16"},
+      {"value": 60, "label": "MADI 9/10"},
+      {"value": 61, "label": "MADI 11/12"},
+      {"value": 62, "label": "MADI 13/14"},
+      {"value": 63, "label": "MADI 15/16"},
+      {"value": 64, "label": "MADI 17"},
+      {"value": 65, "label": "MADI 18"},
+      {"value": 66, "label": "MADI 19"},
+      {"value": 67, "label": "MADI 20"},
+      {"value": 68, "label": "MADI 21"},
+      {"value": 69, "label": "MADI 22"},
+      {"value": 70, "label": "MADI 23"},
+      {"value": 71, "label": "MADI 24"},
+      {"value": 72, "label": "MADI 17/18"},
+      {"value": 73, "label": "MADI 19/20"},
+      {"value": 74, "label": "MADI 21/22"},
+      {"value": 75, "label": "MADI 23/24"},
+      {"value": 76, "label": "MADI 25"},
+      {"value": 77, "label": "MADI 26"},
+      {"value": 78, "label": "MADI 27"},
+      {"value": 79, "label": "MADI 28"},
+      {"value": 80, "label": "MADI 29"},
+      {"value": 81, "label": "MADI 30"},
+      {"value": 82, "label": "MADI 31"},
+      {"value": 83, "label": "MADI 32"},
+      {"value": 84, "label": "MADI 25/26"},
+      {"value": 85, "label": "MADI 27/28"},
+      {"value": 86, "label": "MADI 29/30"},
+      {"value": 87, "label": "MADI 31/32"},
+      {"value": 88, "label": "MADI 33"},
+      {"value": 89, "label": "MADI 34"},
+      {"value": 90, "label": "MADI 35"},
+      {"value": 91, "label": "MADI 36"},
+      {"value": 92, "label": "MADI 37"},
+      {"value": 93, "label": "MADI 38"},
+      {"value": 94, "label": "MADI 39"},
+      {"value": 95, "label": "MADI 40"},
+      {"value": 96, "label": "MADI 33/34"},
+      {"value": 97, "label": "MADI 35/36"},
+      {"value": 98, "label": "MADI 37/38"},
+      {"value": 99, "label": "MADI 39/40"},
+      {"value": 100, "label": "MADI 41"},
+      {"value": 101, "label": "MADI 42"},
+      {"value": 102, "label": "MADI 43"},
+      {"value": 103, "label": "MADI 44"},
+      {"value": 104, "label": "MADI 45"},
+      {"value": 105, "label": "MADI 46"},
+      {"value": 106, "label": "MADI 47"},
+      {"value": 107, "label": "MADI 48"},
+      {"value": 108, "label": "MADI 41/42"},
+      {"value": 109, "label": "MADI 43/44"},
+      {"value": 110, "label": "MADI 45/46"},
+      {"value": 111, "label": "MADI 47/48"},
+      {"value": 112, "label": "MADI 49"},
+      {"value": 113, "label": "MADI 50"},
+      {"value": 114, "label": "MADI 51"},
+      {"value": 115, "label": "MADI 52"},
+      {"value": 116, "label": "MADI 53"},
+      {"value": 117, "label": "MADI 54"},
+      {"value": 118, "label": "MADI 55"},
+      {"value": 119, "label": "MADI 56"},
+      {"value": 120, "label": "MADI 49/50"},
+      {"value": 121, "label": "MADI 51/52"},
+      {"value": 122, "label": "MADI 53/54"},
+      {"value": 123, "label": "MADI 55/56"},
+      {"value": 124, "label": "MADI 57"},
+      {"value": 125, "label": "MADI 58"},
+      {"value": 126, "label": "MADI 59"},
+      {"value": 127, "label": "MADI 60"},
+      {"value": 128, "label": "MADI 61"},
+      {"value": 129, "label": "MADI 62"},
+      {"value": 130, "label": "MADI 63"},
+      {"value": 131, "label": "MADI 64"},
+      {"value": 132, "label": "MADI 57/58"},
+      {"value": 133, "label": "MADI 59/60"},
+      {"value": 134, "label": "MADI 61/62"},
+      {"value": 135, "label": "MADI 63/64"}
+     ],
+     "evidence": {
+      "state": "partly",
+      "note": "of the sources only the playbacks 0 and 1 were heard; Mic 1-8 and Mic 1-8S mix all eight"
+     }
+    },
+    {
+     "name": "mute",
+     "offset": "0x02",
+     "field": {"shift": 8, "width": 1},
+     "encoding": "bool",
+     "set_flags": "0x02",
+     "hazard": "level",
+     "evidence": {"state": "partly", "note": "not measured at the socket"}
+    },
+    {
+     "name": "phase",
+     "offset": "0x02",
+     "field": {"shift": 9, "width": 2},
+     "encoding": "enum",
+     "set_flags": "0x04",
+     "labels": [
+      {"value": 0, "label": "off"},
+      {"value": 1, "label": "both"},
+      {"value": 2, "label": "left"},
+      {"value": 3, "label": "right"}
+     ],
+     "evidence": {"state": "partly", "note": "not measured at the socket"}
+    },
+    {
+     "name": "ref-level",
+     "offset": "0x02",
+     "field": {"shift": 11, "width": 1},
+     "encoding": "enum",
+     "set_flags": "0x08",
+     "labels": [{"value": 0, "label": "Low"}, {"value": 1, "label": "High"}],
+     "hazard": "level",
+     "evidence": {"state": "partly", "note": "the level not measured"}
+    }
+   ]
+  },
+  {
+   "name": "routing",
+   "space": "parameters",
+   "base": "0x0E",
+   "note": "the source of each group of eight digital outputs and of the USB recording channels 9 to 24",
+   "params": [
+    {
+     "name": "adat-out",
+     "offset": "0x00",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "heard with PB 1-8, 9-16, 17-24 and Mic 1-8; the other sources not tried"}
+    },
+    {
+     "name": "adat2-out",
+     "offset": "0x00",
+     "field": {"shift": 7, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x03",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "not written"}
+    },
+    {
+     "name": "aes-out",
+     "offset": "0x01",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "written and reported; the signal not checked"}
+    },
+    {
+     "name": "madi-1-8",
+     "offset": "0x02",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "not written"}
+    },
+    {
+     "name": "madi-9-16",
+     "offset": "0x02",
+     "field": {"shift": 7, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x03",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "written and reported; the signal not checked"}
+    },
+    {
+     "name": "madi-17-24",
+     "offset": "0x03",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "not written"}
+    },
+    {
+     "name": "madi-25-32",
+     "offset": "0x03",
+     "field": {"shift": 7, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x03",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "not written"}
+    },
+    {
+     "name": "madi-33-40",
+     "offset": "0x04",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "not written"}
+    },
+    {
+     "name": "madi-41-48",
+     "offset": "0x04",
+     "field": {"shift": 7, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x03",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "not written"}
+    },
+    {
+     "name": "madi-49-56",
+     "offset": "0x05",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "written and reported; the signal not checked"}
+    },
+    {
+     "name": "madi-57-64",
+     "offset": "0x05",
+     "field": {"shift": 7, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x03",
+     "labels": "routing-sources",
+     "evidence": {"state": "partly", "note": "written and reported; the signal not checked"}
+    },
+    {
+     "name": "rec-9-16",
+     "offset": "0x06",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": "routing-sources",
+     "evidence": {
+      "state": "partly",
+      "note": "heard with ADAT In; the PB sources are taken and reported, their audio not tried"
+     }
+    },
+    {
+     "name": "rec-17-24",
+     "offset": "0x06",
+     "field": {"shift": 7, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x03",
+     "labels": "routing-sources",
+     "evidence": {
+      "state": "partly",
+      "note": "heard with ADAT In; the PB sources are taken and reported, their audio not tried"
+     }
+    }
+   ]
+  },
+  {
+   "name": "clock",
+   "space": "parameters",
+   "base": "0x15",
+   "params": [
+    {
+     "name": "clock-source",
+     "field": {"shift": 0, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": [
+      {"value": 0, "label": "internal"},
+      {"value": 1, "label": "word clock"},
+      {"value": 2, "label": "AES 1"},
+      {"value": 3, "label": "AES 2"},
+      {"value": 4, "label": "AES 3"},
+      {"value": 5, "label": "AES 4"},
+      {"value": 6, "label": "MADI"},
+      {"value": 7, "label": "ADAT"}
+     ],
+     "hazard": "stream",
+     "evidence": {
+      "state": "partly",
+      "note": "tried with 0, 1 and 7; on word clock the rate family, not the speed; the manual has 6 and 7 the other way round"
+     }
+    },
+    {
+     "name": "word-clock-single-speed",
+     "field": {"shift": 4, "width": 1},
+     "encoding": "bool",
+     "set_flags": "0x02",
+     "evidence": {"state": "verified"}
+    },
+    {
+     "name": "word-clock-termination",
+     "field": {"shift": 5, "width": 1},
+     "encoding": "bool",
+     "set_flags": "0x04",
+     "evidence": {"state": "partly", "note": "the load not measured"}
+    },
+    {
+     "name": "sample-rate",
+     "field": {"shift": 7, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x08",
+     "labels": [
+      {"value": 0, "label": "32 kHz", "number": 32000},
+      {"value": 1, "label": "44.1 kHz", "number": 44100},
+      {"value": 2, "label": "48 kHz", "number": 48000},
+      {"value": 3, "label": "64 kHz", "number": 64000},
+      {"value": 4, "label": "88.2 kHz", "number": 88200},
+      {"value": 5, "label": "96 kHz", "number": 96000},
+      {"value": 6, "label": "128 kHz", "number": 128000},
+      {"value": 7, "label": "176.4 kHz", "number": 176400},
+      {"value": 8, "label": "192 kHz", "number": 192000}
+     ],
+     "hazard": "stream",
+     "evidence": {
+      "state": "partly",
+      "note": "follows the USB stream, on an external clock too; only 44.1 and 48 kHz read"
+     }
+    }
+   ]
+  },
+  {
+   "name": "madi",
+   "space": "parameters",
+   "base": "0x16",
+   "params": [
+    {
+     "name": "delay-compensation",
+     "field": {"shift": 0, "width": 2},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": [
+      {"value": 0, "label": "off"},
+      {"value": 1, "label": "manual"},
+      {"value": 2, "label": "auto ID"},
+      {"value": 3, "label": "auto CA"}
+     ],
+     "evidence": {"state": "partly", "note": "written and reported; effect not checked"}
+    },
+    {
+     "name": "format",
+     "field": {"shift": 2, "width": 1},
+     "encoding": "enum",
+     "set_flags": "0x02",
+     "labels": [{"value": 0, "label": "56 channels"}, {"value": 1, "label": "64 channels"}],
+     "evidence": {"state": "partly", "note": "written and reported; effect not checked"}
+    },
+    {
+     "name": "frame",
+     "field": {"shift": 3, "width": 1},
+     "encoding": "enum",
+     "set_flags": "0x04",
+     "labels": [{"value": 0, "label": "96k frame"}, {"value": 1, "label": "48k frame"}],
+     "evidence": {"state": "partly", "note": "written and reported; effect not checked"}
+    },
+    {
+     "name": "delay-id",
+     "field": {"shift": 7, "width": 3},
+     "encoding": "number",
+     "set_flags": "0x08",
+     "min": 1,
+     "max": 8,
+     "mapping": {"pieces": [{"from": 0, "to": 7, "value": 1}]},
+     "evidence": {"state": "partly", "note": "written and reported; effect not checked"}
+    }
+   ]
+  },
+  {
+   "name": "midi-sources",
+   "space": "parameters",
+   "base": "0x17",
+   "note": "what each MIDI output of the unit sends; control is the remote control's answers",
+   "params": [
+    {
+     "name": "usb1-out",
+     "field": {"shift": 0, "width": 3},
+     "encoding": "enum",
+     "set_flags": "0x01",
+     "labels": "midi-sources",
+     "hazard": "link",
+     "evidence": {"state": "partly", "note": "written and reported; effect not checked"}
+    },
+    {
+     "name": "usb2-out",
+     "field": {"shift": 3, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x02",
+     "labels": "midi-sources",
+     "hazard": "link",
+     "evidence": {"state": "partly", "note": "not written; changing the entry that carries the answers ends them"}
+    },
+    {
+     "name": "din-out",
+     "field": {"shift": 7, "width": 3},
+     "encoding": "enum",
+     "set_flags": "0x04",
+     "labels": "midi-sources",
+     "evidence": {"state": "partly", "note": "written and reported; effect not checked"}
+    },
+    {
+     "name": "madi-out",
+     "field": {"shift": 10, "width": 4},
+     "encoding": "enum",
+     "set_flags": "0x08",
+     "labels": "midi-sources",
+     "evidence": {"state": "partly", "note": "written and reported; effect not checked"}
+    }
+   ]
+  },
+  {
+   "name": "gain-groups",
+   "space": "parameters",
+   "base": "0x18",
+   "stride": "0x00",
+   "instances": "gain-groups",
+   "params": [
+    {
+     "name": "enabled",
+     "field": {"shift": 0, "width": 1, "per_instance": 1},
+     "encoding": "bool",
+     "evidence": {"state": "verified", "note": "a write to one member's gain moves that one alone"}
+    },
+    {
+     "name": "autoset",
+     "field": {"shift": 7, "width": 1, "per_instance": 1},
+     "encoding": "bool",
+     "evidence": {"state": "verified", "note": "lowers the members together; no effect while the group is off"}
+    }
+   ]
+  },
+  {
+   "name": "input-state",
+   "space": "parameters",
+   "base": "0x19",
+   "access": "read-only",
+   "note": "comes with the read all only, so a change is not among the changes",
+   "params": [
+    {
+     "name": "word-clock-lock",
+     "field": {"shift": 0, "width": 1},
+     "encoding": "bool",
+     "evidence": {"state": "verified"}
+    },
+    {"name": "aes-1-lock", "field": {"shift": 1, "width": 1}, "encoding": "bool", "evidence": {"state": "unverified"}},
+    {"name": "aes-2-lock", "field": {"shift": 2, "width": 1}, "encoding": "bool", "evidence": {"state": "unverified"}},
+    {"name": "aes-3-lock", "field": {"shift": 3, "width": 1}, "encoding": "bool", "evidence": {"state": "unverified"}},
+    {"name": "aes-4-lock", "field": {"shift": 4, "width": 1}, "encoding": "bool", "evidence": {"state": "unverified"}},
+    {"name": "madi-lock", "field": {"shift": 5, "width": 1}, "encoding": "bool", "evidence": {"state": "unverified"}},
+    {"name": "adat-lock", "field": {"shift": 6, "width": 1}, "encoding": "bool", "evidence": {"state": "verified"}},
+    {
+     "name": "word-clock-sync",
+     "field": {"shift": 7, "width": 1},
+     "encoding": "bool",
+     "evidence": {"state": "partly", "note": "only seen off"}
+    },
+    {"name": "aes-1-sync", "field": {"shift": 8, "width": 1}, "encoding": "bool", "evidence": {"state": "unverified"}},
+    {"name": "aes-2-sync", "field": {"shift": 9, "width": 1}, "encoding": "bool", "evidence": {"state": "unverified"}},
+    {"name": "aes-3-sync", "field": {"shift": 10, "width": 1}, "encoding": "bool", "evidence": {"state": "unverified"}},
+    {"name": "aes-4-sync", "field": {"shift": 11, "width": 1}, "encoding": "bool", "evidence": {"state": "unverified"}},
+    {"name": "madi-sync", "field": {"shift": 12, "width": 1}, "encoding": "bool", "evidence": {"state": "unverified"}},
+    {"name": "adat-sync", "field": {"shift": 13, "width": 1}, "encoding": "bool", "evidence": {"state": "verified"}}
+   ]
+  },
+  {
+   "name": "setups",
+   "space": "parameters",
+   "base": "0x19",
+   "access": "command",
+   "note": "one write holds both: 0 for the one not meant",
+   "params": [
+    {
+     "name": "load",
+     "field": {"shift": 0, "width": 7},
+     "encoding": "number",
+     "min": 1,
+     "max": 6,
+     "labels": [{"value": 0, "label": "nothing"}],
+     "hazard": "equipment",
+     "evidence": {"state": "verified"}
+    },
+    {
+     "name": "store",
+     "field": {"shift": 7, "width": 7},
+     "encoding": "number",
+     "min": 1,
+     "max": 6,
+     "labels": [{"value": 0, "label": "nothing"}],
+     "hazard": "stored-data",
+     "evidence": {"state": "verified"}
+    }
+   ]
+  },
+  {
+   "name": "group-gain-adjust",
+   "space": "parameters",
+   "base": "0x1A",
+   "access": "command",
+   "note": "one write holds both, and both count: a delta left at code 0 is -64 dB",
+   "params": [
+    {
+     "name": "delta",
+     "field": {"shift": 0, "width": 7},
+     "encoding": "number",
+     "min": -64,
+     "max": 63,
+     "unit": "dB",
+     "mapping": {"pieces": [{"from": 0, "to": 127, "value": -64}]},
+     "hazard": "level",
+     "evidence": {
+      "state": "verified",
+      "note": "each member of an enabled group goes to gain + delta, at most 65 dB; a result under 10 dB becomes 10 moving up, 0 moving down"
+     }
+    },
+    {
+     "name": "group",
+     "field": {"shift": 7, "width": 3},
+     "encoding": "number",
+     "min": 1,
+     "max": 4,
+     "evidence": {"state": "verified"}
+    }
+   ]
+  },
+  {
+   "name": "mic-levels",
+   "space": "parameters",
+   "base": "0x1A",
+   "pairs": ["inputs"],
+   "access": "read-only",
+   "params": [
+    {
+     "name": "left",
+     "field": {"shift": 0, "width": 7},
+     "encoding": "number",
+     "scale": 10,
+     "min": -640,
+     "max": 0,
+     "unit": "dBFS",
+     "labels": [{"value": 0, "label": "under the scale"}, {"value": 126, "label": "overload"}],
+     "mapping": {
+      "pieces": [
+       {"from": 1, "to": 22, "value": -640, "step": 10},
+       {"from": 23, "to": 94, "value": -420, "step": 5},
+       {"from": 95, "to": 125, "value": -60, "step": 2}
+      ]
+     },
+     "evidence": {
+      "state": "partly",
+      "note": "the peak at the moment of the request, after the mute; scale from the manual"
+     }
+    },
+    {
+     "name": "right",
+     "field": {"shift": 7, "width": 7},
+     "encoding": "number",
+     "scale": 10,
+     "min": -640,
+     "max": 0,
+     "unit": "dBFS",
+     "labels": [{"value": 0, "label": "under the scale"}, {"value": 126, "label": "overload"}],
+     "mapping": {
+      "pieces": [
+       {"from": 1, "to": 22, "value": -640, "step": 10},
+       {"from": 23, "to": 94, "value": -420, "step": 5},
+       {"from": 95, "to": 125, "value": -60, "step": 2}
+      ]
+     },
+     "evidence": {
+      "state": "partly",
+      "note": "the peak at the moment of the request, after the mute; scale from the manual"
+     }
+    }
+   ]
+  },
+  {
+   "name": "phones-levels",
+   "space": "parameters",
+   "base": "0x1E",
+   "instances": "outputs",
+   "access": "read-only",
+   "params": [
+    {
+     "name": "level-left",
+     "field": {"shift": 0, "width": 7},
+     "encoding": "number",
+     "scale": 10,
+     "min": -640,
+     "max": 0,
+     "unit": "dBFS",
+     "labels": [{"value": 0, "label": "under the scale"}, {"value": 126, "label": "overload"}],
+     "mapping": {
+      "pieces": [
+       {"from": 1, "to": 22, "value": -640, "step": 10},
+       {"from": 23, "to": 94, "value": -420, "step": 5},
+       {"from": 95, "to": 125, "value": -60, "step": 2}
+      ]
+     },
+     "evidence": {"state": "partly", "note": "scale from the manual"}
+    },
+    {
+     "name": "level-right",
+     "field": {"shift": 7, "width": 7},
+     "encoding": "number",
+     "scale": 10,
+     "min": -640,
+     "max": 0,
+     "unit": "dBFS",
+     "labels": [{"value": 0, "label": "under the scale"}, {"value": 126, "label": "overload"}],
+     "mapping": {
+      "pieces": [
+       {"from": 1, "to": 22, "value": -640, "step": 10},
+       {"from": 23, "to": 94, "value": -420, "step": 5},
+       {"from": 95, "to": 125, "value": -60, "step": 2}
+      ]
+     },
+     "evidence": {"state": "partly", "note": "scale from the manual"}
+    }
+   ]
+  }
+ ]
+}

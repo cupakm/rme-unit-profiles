@@ -1,0 +1,960 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "rme-unit-profile-2.schema.json",
+ "title": "RME unit profile, format version 2",
+ "description": "One unit: how a program finds it, talks to it and names what it shows, each fact with its evidence. Addresses, masks and words are hex strings; counts, ranges and scales are integers. A pair is [first, count], never first and last. Carriers and codecs bit by bit: docs/codecs.md; what a schema cannot say: tools/rme_unit_profile.py.",
+ "type": "object",
+ "required": ["format", "format_version", "status", "unit", "firmware", "transports"],
+ "additionalProperties": false,
+ "properties": {
+  "format": {"const": "rme-unit-profile"},
+  "format_version": {"const": 2, "description": "A change that a reader of this version would misread raises it, a new optional key does not."},
+  "status": {"enum": ["sketch", "released"], "description": "sketch: shown for comments, everything may still change or go."},
+  "unit": {
+   "type": "object",
+   "required": ["id", "name"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"$ref": "#/$defs/id", "description": "The file's name."},
+    "name": {"type": "string"}
+   }
+  },
+  "firmware": {
+   "type": "array",
+   "description": "The firmware versions the profile was tried with.",
+   "items": {"type": "string"},
+   "uniqueItems": true
+  },
+  "transports": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/transport"}},
+  "sessions": {
+   "type": "object",
+   "description": "What a program does to read a unit's state and to hear of changes, by id; a transport names its session.",
+   "additionalProperties": {"$ref": "#/$defs/session"}
+  },
+  "channel_lists": {
+   "type": "object",
+   "description": "Names by list: inputs, outputs, playbacks, a controller's keys.",
+   "additionalProperties": {
+    "type": "object",
+    "required": ["channels", "evidence"],
+    "additionalProperties": false,
+    "properties": {
+     "channels": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/channel"}},
+     "evidence": {"$ref": "#/$defs/evidence"}
+    }
+   }
+  },
+  "levels": {
+   "type": "object",
+   "description": "Meters that come in transfers of their own: which channels a block of them holds and where it is read. Where the words lie: each transport's levels.",
+   "required": ["words", "blocks", "evidence"],
+   "additionalProperties": false,
+   "properties": {
+    "words": {"enum": ["rme-level-v1", "rme-level-v2"]},
+    "blocks": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": ["id", "channels"],
+      "additionalProperties": false,
+      "properties": {
+       "id": {"$ref": "#/$defs/id"},
+       "channels": {
+        "type": "array",
+        "description": "The channel lists the block holds, one after the other.",
+        "minItems": 1,
+        "items": {"$ref": "#/$defs/id"},
+        "uniqueItems": true
+       },
+       "runs": {"$ref": "#/$defs/runs", "description": "The channels held of a single list, where not all."},
+       "before_volume": {"type": "boolean", "description": "The block reads an output's mix before its volume and mute."}
+      }
+     }
+    },
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "param_sets": {
+   "type": "object",
+   "description": "Params that several blocks share, taken into a block by {\"include\": id}.",
+   "additionalProperties": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/param"}}
+  },
+  "label_sets": {
+   "type": "object",
+   "description": "Labels that several params share: a param's labels are then the set's id.",
+   "additionalProperties": {"$ref": "#/$defs/labelList"}
+  },
+  "blocks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/block"}},
+  "reserved": {
+   "type": "array",
+   "description": "Addresses known to be in use that no block describes: a dump's reader has to tell them from a mistake.",
+   "items": {
+    "type": "object",
+    "required": ["first", "count", "note"],
+    "additionalProperties": false,
+    "properties": {
+     "space": {"$ref": "#/$defs/id"},
+     "first": {"$ref": "#/$defs/address"},
+     "count": {"type": "integer", "minimum": 1},
+     "instances": {"$ref": "#/$defs/id", "description": "The same addresses once per channel of this list, a stride apart."},
+     "stride": {"$ref": "#/$defs/address"},
+     "note": {"type": "string"}
+    }
+   }
+  },
+  "cc_mix": {
+   "type": "object",
+   "description": "The playbacks a class-compliant unit sends to its outputs by itself, by the value of a param; a route ends once a host writes the output's gains.",
+   "required": ["param", "routes", "evidence"],
+   "additionalProperties": false,
+   "properties": {
+    "param": {"$ref": "#/$defs/setting"},
+    "routes": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": ["setting", "playback", "outputs"],
+      "additionalProperties": false,
+      "properties": {
+       "setting": {"type": "integer", "minimum": 0},
+       "playback": {"type": "string"},
+       "outputs": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true}
+      }
+     }
+    },
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  }
+ },
+ "$defs": {
+  "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+  "kind": {"enum": ["mic", "inst", "mic-inst", "line", "digital-in", "line-out", "phones", "digital-out"]},
+  "setting": {
+   "type": "string",
+   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$",
+   "description": "A setting's name: its channel list and param (inputs/gain) or, without a list, block and param (clock/clock-source). It means the same in every profile."
+  },
+  "endpointIn": {"type": "string", "pattern": "^0x8[1-9A-F]$"},
+  "endpointOut": {"type": "string", "pattern": "^0x0[1-9A-F]$"},
+  "hex2": {"type": "string", "pattern": "^0x[0-9A-F]{2}$"},
+  "hex4": {"type": "string", "pattern": "^0x[0-9A-F]{4}$"},
+  "hex8": {"type": "string", "pattern": "^0x[0-9A-F]{8}$"},
+  "address": {"type": "string", "pattern": "^0x([0-9A-F]{2}|[0-9A-F]{4})$"},
+  "bytes": {
+   "type": "string",
+   "pattern": "^[0-9A-F]{2}( [0-9A-F]{2})*$",
+   "description": "Bytes as they go over the wire. In a SysEx message the header goes before them and F7 after them."
+  },
+  "pair": {
+   "type": "array",
+   "description": "[first, count], first from 0.",
+   "minItems": 2,
+   "maxItems": 2,
+   "items": {"type": "integer", "minimum": 0}
+  },
+  "runs": {
+   "type": "array",
+   "description": "Channels of a list as runs of [first, count]: [[0, 6], [10, 2]] is channels 1-6, 11 and 12.",
+   "minItems": 1,
+   "items": {"$ref": "#/$defs/pair"}
+  },
+  "hazard": {
+   "enum": ["level", "equipment", "stored-data", "stream", "link", "unknown"],
+   "description": "What a wrong write risks: level (a loud output: every gain, volume, mute, pad and reference level a signal goes through, and cue), equipment (phantom power), stored-data (overwrites or deletes what the unit keeps), stream (the audio stream's clock), link (the control link loses writes or stalls), unknown (an effect nobody has measured)."
+  },
+  "evidence": {
+   "type": "object",
+   "required": ["state"],
+   "additionalProperties": false,
+   "properties": {
+    "state": {
+     "enum": ["verified", "partly", "unverified"],
+     "description": "verified: what a write does and what the unit reports, confirmed on a real, physical unit. partly: the note says what was not, or only so far. unverified: from a document alone."
+    },
+    "tried_on": {
+     "type": "array",
+     "items": {"$ref": "#/$defs/id"},
+     "minItems": 1,
+     "uniqueItems": true,
+     "description": "The transports the entry was tried on, whichever program sent it; verified and partly count what was tried on all of them together. Without it: not stated, or only one transport has the entry; an unverified entry has none."
+    },
+    "note": {"type": "string"}
+   }
+  },
+  "channel": {
+   "type": "object",
+   "required": ["name"],
+   "additionalProperties": false,
+   "properties": {
+    "name": {"type": "string"},
+    "kind": {"$ref": "#/$defs/kind", "description": "What the channel is; a param that only some channels have names their kinds."},
+    "short": {"type": "string", "description": "The short name a control surface shows."},
+    "port_name": {"type": "string", "description": "A name for a sound server's port: the socket's label, a playback by the output it reaches by default."}
+   }
+  },
+  "transport": {
+   "type": "object",
+   "description": "One connection in one mode. A setting is reached on it when it carries the setting's space.",
+   "required": ["id", "mode", "evidence"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"$ref": "#/$defs/id"},
+    "mode": {
+     "enum": ["class-compliant", "usb-mode", "pcie", "through"],
+     "description": "usb-mode: RME's own protocol over USB; pcie: a card in the computer, reached through its driver; through: over another unit's connection."
+    },
+    "usb": {
+     "type": "object",
+     "required": ["vendor", "product"],
+     "additionalProperties": false,
+     "properties": {
+      "vendor": {"$ref": "#/$defs/hex4"},
+      "product": {"$ref": "#/$defs/hex4"},
+      "product_prefix": {"type": "string", "description": "How the product string begins: two models can share an id."}
+     }
+    },
+    "pci": {
+     "type": "object",
+     "required": ["vendor", "device", "revisions"],
+     "additionalProperties": false,
+     "properties": {
+      "vendor": {"$ref": "#/$defs/hex4"},
+      "device": {"$ref": "#/$defs/hex4"},
+      "revisions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/hex2"}, "uniqueItems": true, "description": "Those of this model: they tell apart the models that share an id."}
+     }
+    },
+    "alsa": {
+     "type": "object",
+     "description": "The card's Linux driver, whose names the transport's carriers use, and how the sound card it makes is known.",
+     "required": ["module", "driver", "name_prefix"],
+     "additionalProperties": false,
+     "properties": {
+      "module": {"type": "string"},
+      "driver": {"type": "string", "description": "The sound card's driver name."},
+      "name_prefix": {"type": "string", "description": "How the sound card's name begins."}
+     }
+    },
+    "midi": {
+     "type": "object",
+     "required": ["port_index"],
+     "additionalProperties": false,
+     "properties": {
+      "port_index": {
+       "type": ["integer", "string"],
+       "minimum": 0,
+       "pattern": "^set-on-unit$",
+       "description": "Which of the card's MIDI ports, from 0; set-on-unit: the unit's own menu chooses it."
+      },
+      "header": {"$ref": "#/$defs/bytes", "description": "How every SysEx message begins, F0 and a fixed device id with it."},
+      "device_ids": {"$ref": "#/$defs/pair", "description": "The ids of the byte that follows the header, where the unit's menu chooses it."},
+      "broadcast_id": {
+       "type": "object",
+       "description": "An id that reaches the unit whatever its own is; the answer carries its own.",
+       "required": ["id", "evidence"],
+       "additionalProperties": false,
+       "properties": {"id": {"$ref": "#/$defs/hex2"}, "evidence": {"$ref": "#/$defs/evidence"}}
+      }
+     }
+    },
+    "session": {"$ref": "#/$defs/id"},
+    "spaces": {
+     "type": "object",
+     "description": "The spaces this transport carries, each by its carrier.",
+     "additionalProperties": {"$ref": "#/$defs/carrier"}
+    },
+    "moved": {
+     "type": "array",
+     "description": "Settings that differ on this transport: the keys given here replace the param's own. An entry that names a space says the param's whole place, its offset 0 where left out.",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": ["param", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+       "param": {"$ref": "#/$defs/setting"},
+       "space": {"$ref": "#/$defs/id"},
+       "offset": {"$ref": "#/$defs/address"},
+       "field": {"$ref": "#/$defs/field"},
+       "access": {"$ref": "#/$defs/access"},
+       "labels": {"$ref": "#/$defs/labels"},
+       "evidence": {"$ref": "#/$defs/evidence"}
+      }
+     }
+    },
+    "levels": {"$ref": "#/$defs/levelTransfers"},
+    "audio": {"$ref": "#/$defs/audio"},
+    "din_midi": {
+     "type": "object",
+     "description": "The unit's own MIDI port where no class driver takes it.",
+     "required": ["interface", "out", "in", "evidence"],
+     "additionalProperties": false,
+     "properties": {
+      "interface": {"type": "integer", "minimum": 0},
+      "out": {"$ref": "#/$defs/endpointOut"},
+      "in": {"$ref": "#/$defs/endpointIn"},
+      "input_on": {
+       "type": "object",
+       "description": "The masked request before the first read of in, without which nothing arrives there; the same with value 0 ends it.",
+       "required": ["request", "value", "index"],
+       "additionalProperties": false,
+       "properties": {
+        "request": {"$ref": "#/$defs/hex2"},
+        "value": {"$ref": "#/$defs/hex4"},
+        "index": {"$ref": "#/$defs/hex4"}
+       }
+      },
+      "evidence": {"$ref": "#/$defs/evidence"}
+     }
+    },
+    "through": {
+     "type": "object",
+     "description": "The unit this one hangs on, and the blocks of its profile that stand for this one's, with the same params for the same channels in the same order.",
+     "required": ["unit", "blocks"],
+     "additionalProperties": false,
+     "properties": {
+      "unit": {"$ref": "#/$defs/id"},
+      "blocks": {"type": "object", "additionalProperties": {"$ref": "#/$defs/id"}}
+     }
+    },
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "carrier": {
+   "description": "How an address and a value of a space become a message. docs/codecs.md has the bits.",
+   "oneOf": [
+    {"$ref": "#/$defs/registerWords"},
+    {"$ref": "#/$defs/parameterSysex"},
+    {"$ref": "#/$defs/request"},
+    {"$ref": "#/$defs/maskedRequest"},
+    {"$ref": "#/$defs/readRequest"},
+    {"$ref": "#/$defs/reports"},
+    {"$ref": "#/$defs/loopbackSysex"},
+    {"$ref": "#/$defs/eqPackets"},
+    {"$ref": "#/$defs/arcWords"},
+    {"$ref": "#/$defs/arcNotes"},
+    {"$ref": "#/$defs/alsaControl"},
+    {"$ref": "#/$defs/alsaCrosspoints"}
+   ]
+  },
+  "registerWords": {
+   "type": "object",
+   "description": "A register of 15 bits and its value of 16 in a word with odd parity: in SysEx (sub_id) or on bulk endpoints (interface, out, in).",
+   "required": ["by"],
+   "additionalProperties": false,
+   "properties": {
+    "by": {"const": "register-words"},
+    "sub_id": {"$ref": "#/$defs/subId"},
+    "interface": {"type": "integer", "minimum": 0},
+    "out": {"$ref": "#/$defs/endpointOut"},
+    "in": {"$ref": "#/$defs/endpointIn"},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "parameterSysex": {
+   "type": "object",
+   "description": "A parameter's index and its value of 14 bits; a write adds the set flags of the params it carries.",
+   "required": ["by", "set", "answer"],
+   "additionalProperties": false,
+   "properties": {
+    "by": {"const": "parameter-sysex"},
+    "set": {"$ref": "#/$defs/bytes"},
+    "answer": {"$ref": "#/$defs/bytes"},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "request": {
+   "type": "object",
+   "description": "A vendor request to the device (bmRequestType 0x40): the address in its index, the value in its value. A value wider than 16 bits puts its low bits into the index, from bit low_bits_shift on.",
+   "required": ["by", "request"],
+   "additionalProperties": false,
+   "properties": {
+    "by": {"const": "request"},
+    "request": {"$ref": "#/$defs/hex2"},
+    "value_bits": {"type": "integer", "minimum": 17, "maximum": 31},
+    "low_bits_shift": {"type": "integer", "minimum": 1, "maximum": 15},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "maskedRequest": {
+   "type": "object",
+   "description": "A vendor request to the device whose value holds bits and whose index is the mask of those it sets. The space is one word of 16 bits without an address. A write takes the smallest mask that holds the param's field; the other settings in that mask go along, and bits no param names are 0.",
+   "required": ["by", "request", "masks"],
+   "additionalProperties": false,
+   "properties": {
+    "by": {"const": "masked-request"},
+    "request": {"$ref": "#/$defs/hex2"},
+    "masks": {"type": "array", "description": "The masks the unit takes.", "minItems": 1, "items": {"$ref": "#/$defs/hex4"}, "uniqueItems": true},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "readRequest": {
+   "type": "object",
+   "description": "A vendor request that reads (bmRequestType 0xC0): an address is a byte of the reply, a value little-endian from there.",
+   "required": ["by", "request", "bytes"],
+   "additionalProperties": false,
+   "properties": {
+    "by": {"const": "read-request"},
+    "request": {"$ref": "#/$defs/hex2"},
+    "bytes": {"type": "integer", "minimum": 1},
+    "poll_ms": {"type": "integer", "minimum": 1, "description": "How often a program asks to notice every change; left out, it asks when it needs the value."},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "reports": {
+   "type": "object",
+   "description": "Packets the unit sends by itself, one per event: an address is a byte of the packet, a value little-endian from there.",
+   "required": ["by", "interface", "in", "bytes"],
+   "additionalProperties": false,
+   "properties": {
+    "by": {"const": "reports"},
+    "interface": {"type": "integer", "minimum": 0},
+    "in": {"$ref": "#/$defs/endpointIn"},
+    "bytes": {"type": "integer", "minimum": 1},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "loopbackSysex": {
+   "type": "object",
+   "description": "An output's number and one bit, in the word of register-words' SysEx.",
+   "required": ["by", "sub_id"],
+   "additionalProperties": false,
+   "properties": {"by": {"const": "loopback-sysex"}, "sub_id": {"$ref": "#/$defs/subId"}, "evidence": {"$ref": "#/$defs/evidence"}}
+  },
+  "eqPackets": {
+   "type": "object",
+   "description": "A packet per channel with coefficients the host computes from the settings of the space, which have no address.",
+   "required": ["by", "interface", "out", "slots", "first_channel"],
+   "additionalProperties": false,
+   "properties": {
+    "by": {"const": "eq-packets-v1"},
+    "interface": {"type": "integer", "minimum": 0},
+    "out": {"$ref": "#/$defs/endpointOut"},
+    "slots": {"type": "integer", "description": "The filters the unit has, each for one channel at a time.", "minimum": 1},
+    "first_channel": {"type": "object", "description": "Per channel list the unit's number of its first channel, which a packet names beside the slot.", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "arcWords": {
+   "type": "object",
+   "description": "The ARC USB's words, MIDI messages of three bytes. The space is one value: bits 0-14 the keys or their lights, 15 the footswitch, 16-23 the wheel's signed steps.",
+   "required": ["by"],
+   "additionalProperties": false,
+   "properties": {"by": {"const": "arc-words-v1"}, "evidence": {"$ref": "#/$defs/evidence"}}
+  },
+  "arcNotes": {
+   "type": "object",
+   "description": "The same value by notes, a message for each change: bit n is note first_note + n, a set bit of the lights a Note On with this velocity. The wheel's steps are a Control Change.",
+   "required": ["by", "first_note"],
+   "additionalProperties": false,
+   "properties": {
+    "by": {"const": "arc-notes-v1"},
+    "first_note": {"$ref": "#/$defs/hex2"},
+    "velocity": {"$ref": "#/$defs/hex2"},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "alsaControl": {
+   "type": "object",
+   "description": "A named control of the card's driver: an address is the place of a value in it, from 0.",
+   "required": ["by", "iface", "name"],
+   "additionalProperties": false,
+   "properties": {
+    "by": {"const": "alsa-control"},
+    "iface": {"$ref": "#/$defs/alsaInterface"},
+    "name": {"type": "string"},
+    "values": {"type": "integer", "description": "How many values it holds, 1 where left out.", "minimum": 2},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "alsaCrosspoints": {
+   "type": "object",
+   "description": "A mixer behind one control of three values, source, output and gain: an address is the output times 128 plus the source, the space's value the gain.",
+   "required": ["by", "iface", "name"],
+   "additionalProperties": false,
+   "properties": {
+    "by": {"const": "alsa-crosspoints"},
+    "iface": {"$ref": "#/$defs/alsaInterface"},
+    "name": {"type": "string"},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "alsaInterface": {"enum": ["card", "hwdep"], "description": "ALSA's interface of the control, which is part of its name."},
+  "subId": {"type": "integer", "description": "The byte after the SysEx header.", "minimum": 0, "maximum": 127},
+  "levelTransfers": {
+   "type": "object",
+   "description": "How the level blocks travel. Channel n's RMS (8 bytes) and peak (4 bytes) lie at at + n * step of a transfer, whose blocks follow one another.",
+   "required": ["bytes", "rms", "peak", "transfers"],
+   "additionalProperties": false,
+   "properties": {
+    "send": {"$ref": "#/$defs/bytes", "description": "The message that asks for them, where they do not come by themselves."},
+    "interface": {"type": "integer", "minimum": 0},
+    "in": {"$ref": "#/$defs/endpointIn"},
+    "ioctl": {"$ref": "#/$defs/hex8", "description": "The request to the card's hwdep device that brings them."},
+    "bytes": {"type": "integer", "description": "A transfer's size; in SysEx after the 7-bit bytes are words again.", "minimum": 1},
+    "rms": {"$ref": "#/$defs/places"},
+    "peak": {"$ref": "#/$defs/places"},
+    "block_channels": {
+     "type": "integer",
+     "description": "The places a block takes, where more than it has channels: the next block's first channel is n = this.",
+     "minimum": 1
+    },
+    "by_speed": {"$ref": "#/$defs/bySpeed"},
+    "tag_at": {"type": "integer", "description": "Where the word lies that names the transfer.", "minimum": 0},
+    "transfers": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": ["blocks"],
+      "additionalProperties": false,
+      "properties": {
+       "sub_id": {"$ref": "#/$defs/subId"},
+       "tag": {"$ref": "#/$defs/hex8"},
+       "blocks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}, "uniqueItems": true}
+      }
+     }
+    }
+   }
+  },
+  "places": {
+   "type": "object",
+   "required": ["at", "step"],
+   "additionalProperties": false,
+   "properties": {"at": {"type": "integer", "minimum": 0}, "step": {"type": "integer", "minimum": 1}}
+  },
+  "bySpeed": {
+   "type": "boolean",
+   "description": "Channels are counted by speed: n is a channel's place among those of its list that the transport's audio has at the present speed, in the list's order; one it has not there has no place. The speed is single up to 48 kHz, double up to 96, quad above, also at a rate that has no stream. Playbacks and outputs have the runs of the playback, inputs those of the capture."
+  },
+  "audio": {"oneOf": [{"$ref": "#/$defs/classAudio"}, {"$ref": "#/$defs/rmeStream"}, {"$ref": "#/$defs/alsaAudio"}]},
+  "classAudio": {
+   "type": "object",
+   "description": "A stream any USB audio class driver takes.",
+   "required": ["path", "capture", "playback", "speeds", "evidence"],
+   "additionalProperties": false,
+   "properties": {
+    "path": {"const": "usb-audio-class"},
+    "capture": {"$ref": "#/$defs/id"},
+    "playback": {"$ref": "#/$defs/id"},
+    "speeds": {"$ref": "#/$defs/streamSpeeds"},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "alsaAudio": {
+   "type": "object",
+   "description": "The stream of a card's own driver. The runs stand in the order of the stream's channels, which need not be that of the list.",
+   "required": ["path", "sample_format", "capture", "playback", "speeds", "evidence"],
+   "additionalProperties": false,
+   "properties": {
+    "path": {"const": "alsa"},
+    "sample_format": {"$ref": "#/$defs/sampleFormat"},
+    "capture": {"$ref": "#/$defs/id"},
+    "playback": {"$ref": "#/$defs/id"},
+    "speeds": {"$ref": "#/$defs/streamSpeeds"},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "streamSpeeds": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": ["rates", "widths", "capture", "playback"],
+    "additionalProperties": false,
+    "properties": {
+     "rates": {"$ref": "#/$defs/rates"},
+     "widths": {
+      "type": "array",
+      "description": "The channel counts of a stream that carries audio both ways at these rates; the unit may offer more.",
+      "minItems": 1,
+      "items": {"type": "integer", "minimum": 1},
+      "uniqueItems": true
+     },
+     "capture_widths": {
+      "type": "array",
+      "description": "The capture's channel counts where they are not the playback's: widths then holds the playback's, and the widest of each go together.",
+      "minItems": 1,
+      "items": {"type": "integer", "minimum": 1},
+      "uniqueItems": true
+     },
+     "capture": {"$ref": "#/$defs/runs", "description": "The channels that carry audio in the widest of them."},
+     "playback": {"$ref": "#/$defs/runs"}
+    }
+   }
+  },
+  "sampleFormat": {"enum": ["s32le-msb24"], "description": "24 bits in the upper three bytes of a little-endian word of 32."},
+  "rmeStream": {
+   "type": "object",
+   "description": "RME's own stream, for a driver of its own.",
+   "required": [
+    "path",
+    "interface",
+    "transfer",
+    "sample_format",
+    "capture",
+    "playback",
+    "speeds",
+    "rate",
+    "first_slot_bit",
+    "start",
+    "stop",
+    "evidence"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "path": {"const": "rme-usb-stream"},
+    "interface": {"type": "integer", "minimum": 0},
+    "transfer": {"enum": ["interrupt"]},
+    "sample_format": {"$ref": "#/$defs/sampleFormat"},
+    "capture": {"$ref": "#/$defs/id"},
+    "playback": {"$ref": "#/$defs/id"},
+    "speeds": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": ["rates", "alternate", "frames_per_packet", "lanes"],
+      "additionalProperties": false,
+      "properties": {
+       "rates": {"$ref": "#/$defs/rates"},
+       "alternate": {"type": "integer", "description": "The interface's alternate setting.", "minimum": 0},
+       "frames_per_packet": {"type": "integer", "minimum": 1},
+       "lanes": {
+        "type": "array",
+        "description": "Pairs of endpoints that run together. A packet holds, per frame, a sample of each channel of the lane's runs, in their order; its size follows.",
+        "minItems": 1,
+        "items": {
+         "type": "object",
+         "required": ["out", "in", "playback", "capture"],
+         "additionalProperties": false,
+         "properties": {
+          "out": {"$ref": "#/$defs/endpointOut"},
+          "in": {"$ref": "#/$defs/endpointIn"},
+          "playback": {"$ref": "#/$defs/runs"},
+          "capture": {"$ref": "#/$defs/runs"}
+         }
+        }
+       }
+      }
+     }
+    },
+    "rate": {
+     "type": "object",
+     "description": "The masked request that sets the rate: the bits per rate in Hz. The speed is the alternate setting.",
+     "required": ["request", "mask", "bits"],
+     "additionalProperties": false,
+     "properties": {
+      "request": {"$ref": "#/$defs/hex2"},
+      "mask": {"$ref": "#/$defs/hex4"},
+      "bits": {"type": "object", "additionalProperties": {"$ref": "#/$defs/hex4"}}
+     }
+    },
+    "first_slot_bit": {
+     "type": "integer",
+     "description": "Start and stop take a mask of playback slots, a slot being a channel's place in the frame at the current speed: value and index read as one word of 32 bits, the value its upper half; this is the bit of slot 1, each further slot one bit up.",
+     "minimum": 0,
+     "maximum": 31
+    },
+    "prepare": {
+     "type": "array",
+     "description": "Requests before the start, in order; value and index 0 where left out.",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": ["request"],
+      "additionalProperties": false,
+      "properties": {
+       "request": {"$ref": "#/$defs/hex2"},
+       "value": {"$ref": "#/$defs/hex4"},
+       "index": {"$ref": "#/$defs/hex4"}
+      }
+     }
+    },
+    "start": {"$ref": "#/$defs/slotRequest"},
+    "stop": {"$ref": "#/$defs/slotRequest"},
+    "rearm_pause_ms": {"type": "integer", "description": "How long the transfers must have ended before the stream is armed again.", "minimum": 1},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  },
+  "slotRequest": {
+   "type": "object",
+   "required": ["request"],
+   "additionalProperties": false,
+   "properties": {"request": {"$ref": "#/$defs/hex2"}}
+  },
+  "rates": {"type": "array", "description": "In Hz.", "minItems": 1, "items": {"type": "integer", "minimum": 1}, "uniqueItems": true},
+  "session": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "state": {
+     "type": "object",
+     "description": "Who keeps the settings, where it is not the unit. host: the unit reports none and forgets them without power, so a program writes every setting each time it opens the unit, and after a sleep that may have cut its power.",
+     "required": ["kept_by", "evidence"],
+     "additionalProperties": false,
+     "properties": {"kept_by": {"enum": ["host"]}, "evidence": {"$ref": "#/$defs/evidence"}}
+    },
+    "open": {"type": "array", "description": "Messages a program sends first, in order.", "minItems": 1, "items": {"$ref": "#/$defs/bytes"}},
+    "close": {"type": "array", "description": "Messages it sends last.", "minItems": 1, "items": {"$ref": "#/$defs/bytes"}},
+    "clear": {
+     "type": "array",
+     "description": "The blocks a program writes 0 to, every channel, right after open and right before close, as the unit keeps what a program has left.",
+     "minItems": 1,
+     "items": {"$ref": "#/$defs/id"},
+     "uniqueItems": true
+    },
+    "reads": {
+     "type": "array",
+     "description": "What can be asked for and what it brings.",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": ["id", "send", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+       "id": {"$ref": "#/$defs/id", "description": "all: the whole state that can be read."},
+       "send": {
+        "type": ["string", "object"],
+        "description": "What asks for it: a message, or the write of a value to an address of a space.",
+        "pattern": "^[0-9A-F]{2}( [0-9A-F]{2})*$",
+        "required": ["space", "address", "value"],
+        "additionalProperties": false,
+        "properties": {
+         "space": {"$ref": "#/$defs/id"},
+         "address": {"$ref": "#/$defs/address"},
+         "value": {"$ref": "#/$defs/hex4"}
+        }
+       },
+       "ends_with": {"$ref": "#/$defs/address", "description": "The address that comes last."},
+       "answers": {"$ref": "#/$defs/pair", "description": "The addresses the answer holds."},
+       "evidence": {"$ref": "#/$defs/evidence"}
+      }
+     }
+    },
+    "changes": {"enum": ["notified", "polled"], "description": "How a program hears of a change made at the unit; left out, the carriers say it (poll_ms, reports). notified: the unit reports it by itself. It confirms no write."},
+    "one_at_a_time": {
+     "type": "object",
+     "description": "A request before the answer to the last one has come cuts that answer off.",
+     "required": ["answer_ms"],
+     "additionalProperties": false,
+     "properties": {"answer_ms": {"type": "integer", "description": "How long to wait for one before the next request: longer than any takes.", "minimum": 1}}
+    },
+    "keepalive": {
+     "type": "object",
+     "description": "A register that a program writes again and again while it is connected, with a counter in its value.",
+     "required": ["register", "counter_mask", "every_ms", "evidence"],
+     "additionalProperties": false,
+     "properties": {
+      "register": {"$ref": "#/$defs/hex4"},
+      "counter_mask": {"$ref": "#/$defs/hex4"},
+      "every_ms": {"type": "integer", "minimum": 1},
+      "evidence": {"$ref": "#/$defs/evidence"}
+     }
+    },
+    "write_pacing": {
+     "type": "object",
+     "description": "A pace of writes the unit takes for as long as it lasts, and the queue behind it.",
+     "required": ["words_per_frame", "frame_interval_us", "evidence"],
+     "additionalProperties": false,
+     "properties": {
+      "words_per_frame": {"type": "integer", "minimum": 1},
+      "frame_interval_us": {"type": "integer", "minimum": 1},
+      "queue_words": {"type": "integer", "description": "The longest burst, the least of the session's transports: the words past it are lost or not taken.", "minimum": 1},
+      "queue_words_per_ms": {"type": "integer", "description": "How fast the queue empties, on the slowest of the session's transports.", "minimum": 1},
+      "hazard": {"$ref": "#/$defs/hazard"},
+      "evidence": {"$ref": "#/$defs/evidence"}
+     }
+    },
+    "lost_writes": {
+     "type": "object",
+     "description": "Writes the unit loses at any pace, without a word.",
+     "required": ["one_in_frames", "evidence"],
+     "additionalProperties": false,
+     "properties": {
+      "one_in_frames": {"type": "integer", "minimum": 1},
+      "lost_word": {"enum": ["first", "any"], "description": "Which word of a frame is lost; first: nearly always the first."},
+      "remedy": {
+       "enum": ["keepalive-first"],
+       "description": "keepalive-first: the last keepalive word once more at the head of every frame, whose loss costs nothing."
+      },
+      "hazard": {"$ref": "#/$defs/hazard"},
+      "evidence": {"$ref": "#/$defs/evidence"}
+     }
+    }
+   }
+  },
+  "block": {
+   "type": "object",
+   "description": "Settings that lie together in one space, once or once per channel. The first channel covered lies at base, each further one a stride on; a channel the runs leave out takes no address.",
+   "required": ["name", "params"],
+   "additionalProperties": false,
+   "properties": {
+    "name": {"$ref": "#/$defs/id"},
+    "space": {"$ref": "#/$defs/id", "description": "registers where left out."},
+    "base": {"$ref": "#/$defs/address", "description": "0 where left out."},
+    "stride": {"$ref": "#/$defs/address", "description": "1 where left out."},
+    "instances": {"$ref": "#/$defs/id", "description": "The channel list whose channels the block is repeated for."},
+    "pairs": {
+     "type": "array",
+     "description": "The lists whose channels the block is repeated for two by two.",
+     "minItems": 1,
+     "items": {"$ref": "#/$defs/id"},
+     "uniqueItems": true
+    },
+    "runs": {"$ref": "#/$defs/runs", "description": "The channels of instances that the block covers, where not all."},
+    "by_speed": {"$ref": "#/$defs/bySpeed", "description": "The channels of instances and elements are counted by speed (bySpeed), so their addresses move with it."},
+    "when": {"$ref": "#/$defs/when"},
+    "write": {
+     "type": "object",
+     "description": "Where writes go when not where the unit reports, laid out the same.",
+     "additionalProperties": false,
+     "properties": {"space": {"$ref": "#/$defs/id"}, "base": {"$ref": "#/$defs/address"}}
+    },
+    "access": {"$ref": "#/$defs/access", "description": "For every param without one of its own."},
+    "note": {"type": "string"},
+    "params": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/param"}}
+   }
+  },
+  "access": {
+   "enum": ["read-write", "read-only", "write-only", "command"],
+   "description": "read-write where left out. read-only: the unit reports it. write-only: it never does, so the host holds it. command: a write does something once."
+  },
+  "field": {
+   "type": "object",
+   "description": "The value's bits. Left out: all of them, in a space of bytes one byte.",
+   "required": ["shift", "width"],
+   "additionalProperties": false,
+   "properties": {
+    "shift": {"type": "integer", "minimum": 0, "maximum": 31},
+    "width": {"type": "integer", "minimum": 1, "maximum": 32},
+    "signed": {"type": "boolean"},
+    "per_instance": {"type": "integer", "description": "Each further channel covered has its field this many bits up.", "minimum": 1}
+   }
+  },
+  "when": {
+   "type": "array",
+   "description": "The entry holds only while these other bits of the same message have these values; a write sets them so. An offset counts from the block's base for this channel; left out, the bits lie in the param's own value.",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": ["width", "value"],
+    "additionalProperties": false,
+    "properties": {
+     "offset": {"$ref": "#/$defs/address"},
+     "shift": {"type": "integer", "description": "0 where left out.", "minimum": 0, "maximum": 31},
+     "width": {"type": "integer", "minimum": 1, "maximum": 32},
+     "value": {"type": "integer", "minimum": 0}
+    }
+   }
+  },
+  "labels": {
+   "type": ["array", "string"],
+   "description": "The labels, or the id of a set of them in label_sets.",
+   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+   "minItems": 1,
+   "items": {"$ref": "#/$defs/label"}
+  },
+  "labelList": {
+   "type": "array",
+   "description": "Names of field values: every one of an enum; beside a number its codes that are no number.",
+   "minItems": 1,
+   "items": {"$ref": "#/$defs/label"}
+  },
+  "label": {
+   "type": "object",
+   "required": ["value", "label"],
+   "additionalProperties": false,
+   "properties": {
+    "value": {"type": "integer"},
+    "label": {"type": "string"},
+    "number": {"type": "integer", "description": "What the label means as a number, a sample rate in Hz."}
+   }
+  },
+  "param": {
+   "type": "object",
+   "description": "One setting or reading.",
+   "additionalProperties": false,
+   "properties": {
+    "include": {"$ref": "#/$defs/id", "description": "Takes a param set in this place; nothing else stands in the entry."},
+    "name": {"$ref": "#/$defs/id"},
+    "space": {"$ref": "#/$defs/id", "description": "Where not the block's: the param then lies at its offset there, without the block's base."},
+    "offset": {"$ref": "#/$defs/address", "description": "From the instance's first address; 0 where left out."},
+    "elements": {"$ref": "#/$defs/id", "description": "The param is there once per channel of this list, a stride apart."},
+    "count": {"type": "integer", "description": "How many of the elements, where not all: the first ones.", "minimum": 1},
+    "stride": {"$ref": "#/$defs/address", "description": "Between elements; 1 where left out."},
+    "addresses": {"type": "integer", "description": "One value over so many addresses in a row, as its codec says.", "minimum": 2},
+    "field": {"$ref": "#/$defs/field"},
+    "when": {"$ref": "#/$defs/when"},
+    "encoding": {
+     "enum": ["bool", "enum", "number", "text", "rme-gain-v1", "linear-gain", "rme-pitch-v1", "tenths-v1", "sign-magnitude"],
+     "description": "number: the field, through its mapping if it has one, is the value times scale. The rest: docs/codecs.md."
+    },
+    "inverted": {"type": "boolean", "description": "Of a bool: 0 is on."},
+    "unity": {"$ref": "#/$defs/hex4", "description": "Of linear-gain: the field value of 0 dB."},
+    "scale": {"type": "integer", "description": "min, max, step and mapping count in unit / scale; 1 where left out.", "minimum": 1},
+    "min": {"type": "integer"},
+    "max": {"type": "integer"},
+    "step": {"type": "integer", "minimum": 1},
+    "minus_infinity": {"type": "integer", "description": "The value that means silence."},
+    "unit": {"type": "string"},
+    "mapping": {
+     "type": "object",
+     "description": "From field values to the numbers min and max count in: runs of field values, each with the number of its first and the step to the next (1 where left out).",
+     "required": ["pieces"],
+     "additionalProperties": false,
+     "properties": {
+      "pieces": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "object",
+        "required": ["from", "to", "value"],
+        "additionalProperties": false,
+        "properties": {
+         "from": {"type": "integer", "minimum": 0},
+         "to": {"type": "integer", "minimum": 0},
+         "value": {"type": "integer"},
+         "step": {"type": "integer"}
+        }
+       }
+      }
+     }
+    },
+    "floor": {
+     "type": "object",
+     "description": "A higher minimum while a bool of the same channel is on, and who keeps to it.",
+     "required": ["while", "min", "kept_by"],
+     "additionalProperties": false,
+     "properties": {"while": {"$ref": "#/$defs/id"}, "min": {"type": "integer"}, "kept_by": {"enum": ["unit", "host"]}}
+    },
+    "labels": {"$ref": "#/$defs/labels"},
+    "kinds": {"type": "array", "description": "Only channels of these kinds have it.", "minItems": 1, "items": {"$ref": "#/$defs/kind"}, "uniqueItems": true},
+    "access": {"$ref": "#/$defs/access"},
+    "set_flags": {"$ref": "#/$defs/hex2", "description": "Of parameter-sysex: the flags of a write that carries this param; without any it goes with everything else at its address. A flag in it that is another param's sets that param too, so its known value goes along."},
+    "link": {
+     "enum": ["stereo-pair"],
+     "description": "While the pair's flag is on, the unit applies a write to one channel to both, and reports the other one's."
+    },
+    "pair_flag": {
+     "type": "object",
+     "description": "This param joins a channel and its partner: it turns on the link of every stereo-pair param of the same channel list, and what is listed here.",
+     "required": ["sets_partner_flag", "shared_detectors"],
+     "additionalProperties": false,
+     "properties": {
+      "sets_partner_flag": {"type": "boolean", "description": "A write sets the partner's flag too."},
+      "shared_detectors": {
+       "type": "array",
+       "description": "The dynamics whose detector both channels share: both follow the louder one. Only what was measured is listed.",
+       "items": {"enum": ["compressor", "expander", "autolevel"]},
+       "uniqueItems": true
+      }
+     }
+    },
+    "hazard": {"$ref": "#/$defs/hazard"},
+    "evidence": {"$ref": "#/$defs/evidence"}
+   }
+  }
+ }
+}

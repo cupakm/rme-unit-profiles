@@ -1,0 +1,7 @@
+version = 1
+
+[[annotations]]
+path = [".gitignore", "REUSE.toml", "README.md", "docs/**", "profiles/**", "schema/**", "tests/data/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Marek Cupak"
+SPDX-License-Identifier = "MIT"

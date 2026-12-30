@@ -1,0 +1,27 @@
+{
+ "about": "Read from a RayDAT at 44.1 kHz. controls: as the driver lists them. channels: name and number, in the stream's order. tone: raw peak and RMS of the playbacks by number, the stream's channel n (from 0) at -40 dB less n. gains: playback, output, gain, and the highest raw peak of each.",
+ "pci": {"vendor": "10ee", "device": "3fc6", "revision": 211},
+ "card": {"driver": "HDSPe", "name": "RME RayDAT_"},
+ "controls": [
+  {"iface": "card", "name": "Firmware Build", "access": "r---", "items": [], "values": [18]},
+  {"iface": "card", "name": "TCO Present", "access": "r---", "items": [], "values": [0]},
+  {"iface": "card", "name": "Internal Frequency", "access": "rw--", "items": ["32 KHz", "44.1 KHz", "48 KHz", "64 KHz", "88.2 KHz", "96 KHz", "128 KHz", "176.4 KHz", "192 KHz"], "values": [1]},
+  {"iface": "card", "name": "Current AutoSync Reference", "access": "r-v-", "items": ["WordClk", "AES", "S/PDIF", "ADAT1", "ADAT2", "ADAT3", "ADAT4", "TCO", "SyncIn", "Intern"], "values": [3]},
+  {"iface": "card", "name": "Clock Mode", "access": "rw--", "items": ["AutoSync", "Master"], "values": [1]},
+  {"iface": "card", "name": "Preferred AutoSync Reference", "access": "rw--", "items": ["WordClk", "AES", "S/PDIF", "ADAT1", "ADAT2", "ADAT3", "ADAT4", "TCO", "SyncIn"], "values": [3]},
+  {"iface": "card", "name": "AutoSync Status", "access": "r-v-", "items": ["No Lock", "Lock", "Sync", "N/A"], "values": [0, 0, 0, 2, 2, 0, 0, 3, 0]},
+  {"iface": "card", "name": "AutoSync Frequency", "access": "r-v-", "items": ["", "32 KHz", "44.1 KHz", "48 KHz", "64 KHz", "88.2 KHz", "96 KHz", "128 KHz", "176.4 KHz", "192 KHz"], "values": [0, 0, 0, 2, 2, 0, 0, 0, 0]},
+  {"iface": "card", "name": "S/PDIF In", "access": "rw--", "items": ["Optical", "Coaxial", "Internal"], "values": [1]},
+  {"iface": "card", "name": "S/PDIF Out Optical", "access": "rw--", "items": [], "values": [0]},
+  {"iface": "card", "name": "S/PDIF Out Professional", "access": "rw--", "items": [], "values": [1]},
+  {"iface": "card", "name": "ADAT1 Internal", "access": "rw--", "items": [], "values": [0]},
+  {"iface": "card", "name": "ADAT2 Internal", "access": "rw--", "items": [], "values": [0]},
+  {"iface": "card", "name": "Single Speed WordClk Out", "access": "rw--", "items": [], "values": [0]},
+  {"iface": "card", "name": "Clear TMS", "access": "rw--", "items": [], "values": [0]},
+  {"iface": "hwdep", "name": "Mixer", "access": "rwv-", "items": [], "values": [0, 0, 0]}
+ ],
+ "stream_channels": {"32000": 36, "44100": 36, "48000": 36, "64000": 20, "88200": 20, "96000": 20, "176400": 12, "192000": 12},
+ "channels": [["ADAT1.1", 4], ["ADAT1.2", 5], ["ADAT1.3", 6], ["ADAT1.4", 7], ["ADAT1.5", 8], ["ADAT1.6", 9], ["ADAT1.7", 10], ["ADAT1.8", 11], ["ADAT2.1", 12], ["ADAT2.2", 13], ["ADAT2.3", 14], ["ADAT2.4", 15], ["ADAT2.5", 16], ["ADAT2.6", 17], ["ADAT2.7", 18], ["ADAT2.8", 19], ["ADAT3.1", 20], ["ADAT3.2", 21], ["ADAT3.3", 22], ["ADAT3.4", 23], ["ADAT3.5", 24], ["ADAT3.6", 25], ["ADAT3.7", 26], ["ADAT3.8", 27], ["ADAT4.1", 28], ["ADAT4.2", 29], ["ADAT4.3", 30], ["ADAT4.4", 31], ["ADAT4.5", 32], ["ADAT4.6", 33], ["ADAT4.7", 34], ["ADAT4.8", 35], ["AES.L", 0], ["AES.R", 1], ["SPDIF.L", 2], ["SPDIF.R", 3]],
+ "tone": [[539392, 290172135895], [480768, 230454903374], [428544, 183023055880], [381952, 145350781925], [21474816, 460068107254845], [19139584, 365396656136615], [17058048, 290209483775133], [15203072, 230496597658277], [13549824, 183074864670978], [12076288, 145412982838265], [10763008, 115503320807075], [9592576, 91748456502858], [8549376, 72878120772012], [7619584, 57891651546360], [6790912, 45988423091093], [6052352, 36533331253662], [5394176, 29022681162568], [4807680, 23056038037942], [4284672, 18316016226156], [3818752, 14548818867896], [3403520, 11557566425540], [3033344, 9181091406486], [2703616, 7293062074770], [2409472, 5793000343457], [2147584, 4601202759130], [1913856, 3654814337506], [1705728, 2902784235439], [1520384, 2305487892798], [1355008, 1831027625467], [1207552, 1454214770620], [1076224, 1154948361443], [959232, 917382155124], [855040, 728528982202], [761856, 578638406718], [679168, 459592801129], [605184, 365052807462]],
+ "gains": [[4, 4, 16786, 1083476992, 555016192], [5, 5, 16786, 958293248, 490897664], [4, 12, 1642, 1083476992, 54292224], [5, 13, 1642, 958293248, 48019712]]
+}
