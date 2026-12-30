@@ -972,7 +972,7 @@ def check_dump(profile, dump, findings):
 STATES = ("verified", "partly", "unverified")
 # The sections of a profile that are one part each, by their names in the table; the others are a part per entry.
 WHOLE_SECTIONS = {"channel_lists": "channel lists", "levels": "meters", "cc_mix": "mix without a program"}
-MODE_WORDS = {"class-compliant": "class compliant", "usb-mode": "USB mode", "pcie": "PCIe", "through": "behind another unit"}
+MODE_WORDS = {"class-compliant": "class compliant", "usb-mode": "USB mode", "pcie": "PCIe", "through": "directly on an interface"}
 SECTION_WORDS = {"transports": "connection ", "sessions": "session ", "param_sets": "set ", "blocks": ""}
 
 

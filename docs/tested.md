@@ -10,12 +10,12 @@ Written by `tools/rme_unit_profile.py tested` from the evidence entries of the p
 | --- | --- | --- | --- | --- |
 | connection `words` | all |  |  |  |
 | connection `notes` | all |  |  |  |
-| connection `behind-ucx2` | all |  |  |  |
-| channel lists | all |  |  | words, notes, behind-ucx2 |
-| `keys` | all |  |  | words, notes, behind-ucx2 |
-| `footswitch` | all |  |  | words, notes, behind-ucx2 |
-| `wheel` | none | steps |  | words, notes, behind-ucx2 |
-| `lights` | all |  |  | words, notes, behind-ucx2 |
+| connection `ucx2-direct` | all |  |  |  |
+| channel lists | all |  |  | words, notes, ucx2-direct |
+| `keys` | all |  |  | words, notes, ucx2-direct |
+| `footswitch` | all |  |  | words, notes, ucx2-direct |
+| `wheel` | none | steps |  | words, notes, ucx2-direct |
+| `lights` | all |  |  | words, notes, ucx2-direct |
 | `blinking` | all |  |  |  |
 
 ## Babyface (first generation)

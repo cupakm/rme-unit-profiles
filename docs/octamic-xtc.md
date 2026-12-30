@@ -38,3 +38,13 @@ Beside the [profile](../profiles/octamic-xtc.json); the bits of a message are in
 - The scale ends at -64 dBFS and is read after the mute.
 - The sample rate follows the USB stream, on an external clock too; no parameter gives the rate the unit runs at.
 - On word clock the unit follows the source's rate family and divides a faster clock to its own speed.
+
+## Still to try
+
+The state of every setting is in [tested.md](tested.md). Open are above all:
+
+- **AES and MADI inputs:** lock and sync, with a signal at them (the unit's own outputs will do), and as clock source.
+- **AES and MADI outputs:** whether the chosen source is heard there. Of the MADI outputs 1-8 and 17-48, and the second ADAT output, not even the write was tried.
+- **MADI format, frame and delay compensation:** what they change.
+- **Word clock:** its sync bit was only seen off.
+- **At the analog sockets:** the levels of gain, pad and reference level, and the phase, were not measured.

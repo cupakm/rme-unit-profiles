@@ -28,7 +28,7 @@
    "evidence": {"state": "verified"}
   },
   {
-   "id": "behind-ucx2",
+   "id": "ucx2-direct",
    "mode": "through",
    "through": {
     "unit": "fireface-ucx-ii",
@@ -60,7 +60,7 @@
     {"name": "Speaker B"},
     {"name": "Dim"}
    ],
-   "evidence": {"state": "verified", "tried_on": ["words", "notes", "behind-ucx2"]}
+   "evidence": {"state": "verified", "tried_on": ["words", "notes", "ucx2-direct"]}
   }
  },
  "blocks": [
@@ -76,7 +76,7 @@
      "encoding": "bool",
      "evidence": {
       "state": "verified",
-      "tried_on": ["words", "notes", "behind-ucx2"],
+      "tried_on": ["words", "notes", "ucx2-direct"],
       "note": "in words, Snap 1 was tried only with Dim held"
      }
     }
@@ -93,7 +93,7 @@
      "encoding": "bool",
      "evidence": {
       "state": "verified",
-      "tried_on": ["words", "notes", "behind-ucx2"],
+      "tried_on": ["words", "notes", "ucx2-direct"],
       "note": "the contact, not the pedal: a normally closed one reads 1 at rest; an empty socket reads 0"
      }
     }
@@ -112,7 +112,7 @@
      "max": 10,
      "evidence": {
       "state": "partly",
-      "tried_on": ["words", "notes", "behind-ucx2"],
+      "tried_on": ["words", "notes", "ucx2-direct"],
       "note": "clockwise is positive; words hold -4 to 3 in a message, what becomes of more is not known"
      }
     }
@@ -128,7 +128,7 @@
      "name": "lit",
      "field": {"shift": 0, "width": 1, "per_instance": 1},
      "encoding": "bool",
-     "evidence": {"state": "verified", "tried_on": ["words", "notes", "behind-ucx2"]}
+     "evidence": {"state": "verified", "tried_on": ["words", "notes", "ucx2-direct"]}
     }
    ]
   },

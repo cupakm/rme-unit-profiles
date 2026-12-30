@@ -7,7 +7,7 @@ One JSON file per RME audio unit with what a program needs to control it: how to
 <!-- written by tools/rme_unit_profile.py tested -->
 | Unit | Connections | Verified | Partly | Not tried |
 | --- | --- | --- | --- | --- |
-| [ARC USB](docs/arc-usb.md) | class compliant, behind another unit | 8 | 1 | 0 |
+| [ARC USB](docs/arc-usb.md) | class compliant, directly on an interface | 8 | 1 | 0 |
 | [Babyface (first generation)](docs/babyface.md) | class compliant, USB mode | 26 | 26 | 0 |
 | [Fireface UCX II](docs/fireface-ucx-ii.md) | class compliant, USB mode | 176 | 29 | 0 |
 | [OctaMic XTC](docs/octamic-xtc.md) | class compliant | 22 | 42 | 10 |
@@ -22,13 +22,40 @@ The numbers count a profile's entries: settings, connections, lists of channels.
 
 Class compliant is standard USB audio and MIDI, which every system supports. USB mode is RME's own protocol over USB. PCIe is a card in the computer, reached through its Linux driver. The unit pages linked in the table say what a program must know beside the data: order, timing, traps. [docs/tested.md](docs/tested.md) has the states by setting.
 
+## What is where
+
+- `profiles/`: the units, one JSON file each
+- `docs/`: what to know about each unit beside its file, how a file is laid out (`codecs.md`), and what was tested (`tested.md`)
+- `schema/`: every key and what it means
+- `tools/rme_probe.py`: for owners of a unit, writes a report of what Linux knows about it
+- `tools/rme_unit_profile.py`: for writers of profiles, checks and formats the files
+- `tests/`: tests of the files and the tools
+
 ## Example
 
 Set the volume of output ADAT 7 of a Fireface UCX II to -10 dB. The lines that matter in [its profile](profiles/fireface-ucx-ii.json), without their evidence:
 
 ```json
-{"name": "outputs", "base": "0x0500", "stride": "0x0040", "instances": "outputs", "params": [
-  {"name": "volume", "field": {"shift": 0, "width": 16, "signed": true}, "encoding": "number", "scale": 10, "min": -650, "max": 60, "minus_infinity": -650, "unit": "dB", "link": "stereo-pair", "hazard": "level"}]}
+{
+  "name": "outputs",
+  "base": "0x0500",
+  "stride": "0x0040",
+  "instances": "outputs",
+  "params": [
+    {
+      "name": "volume",
+      "field": {"shift": 0, "width": 16, "signed": true},
+      "encoding": "number",
+      "scale": 10,
+      "min": -650,
+      "max": 60,
+      "minus_infinity": -650,
+      "unit": "dB",
+      "link": "stereo-pair",
+      "hazard": "level"
+    }
+  ]
+}
 ```
 
 1. **Address.** ADAT 7 is number 18 in the list `outputs`, counted from 0. Its register is `0x0500` + 18 x `0x0040` = `0x0980`; `volume` has no `offset`, so it lies there.
@@ -50,15 +77,6 @@ python3 -m unittest discover -s tests
 ```
 
 `format FILE` writes the layout that `check` asks for, `tested` the tables after a change of a state, and `check FILE --dump DUMP` compares a read of a unit's whole state (lines of address and value, hex) with its file.
-
-## What is where
-
-- `profiles/`: the units, one JSON file each
-- `docs/`: what to know about each unit beside its file, how a file is laid out (`codecs.md`), and what was tested (`tested.md`)
-- `schema/`: every key and what it means
-- `tools/rme_probe.py`: for owners of a unit, writes a report of what Linux knows about it
-- `tools/rme_unit_profile.py`: for writers of profiles, checks and formats the files
-- `tests/`: tests of the files and the tools
 
 ## Contributing
 

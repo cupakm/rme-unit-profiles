@@ -116,7 +116,7 @@ class ArcProfile(ArcOnTheWire, unittest.TestCase):
     profile = profile("arc-usb")
     words, notes = Reader(profile, "words"), Reader(profile, "notes")
 
-    def test_behind_the_ucx2_the_same_keys_are_bits_of_its_registers(self):
+    def test_directly_on_the_ucx2_the_same_keys_are_bits_of_its_registers(self):
         """Key n of this profile and its bit in the interface's registers."""
         ucx2 = profile("fireface-ucx-ii")
         registers = Reader(ucx2, "cc")

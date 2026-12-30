@@ -203,7 +203,7 @@
     "id": {"$ref": "#/$defs/id"},
     "mode": {
      "enum": ["class-compliant", "usb-mode", "pcie", "through"],
-     "description": "usb-mode: RME's own protocol over USB; pcie: a card in the computer, reached through its driver; through: over another unit's connection."
+     "description": "usb-mode: RME's own protocol over USB; pcie: a card in the computer, reached through its driver; through: plugged into another unit, whose connection carries it."
     },
     "usb": {
      "type": "object",

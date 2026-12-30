@@ -30,7 +30,7 @@ Words are the better choice: they carry the whole state, so a lost message does 
 - The wheel counts the steps since the last message, and counts a fast turn up.
 - The footswitch reports its contact: a normally closed pedal reads closed at rest, an empty socket open. Let the user choose the kind of pedal.
 
-## Behind a Fireface UCX II
+## Directly on a Fireface UCX II
 
 On the interface's DURec/Remote port the ARC is no USB device of the computer: its keys, wheel and lights are registers of the interface (`through` in the profile).
 
@@ -38,3 +38,4 @@ On the interface's DURec/Remote port the ARC is no USB device of the computer: i
 - The unit turns its main volume by the wheel itself, 0.5 dB a step, and sends the notice of the new volume: do not turn it a second time.
 - While the interface is alone, the ARC works it by a fixed layout: setups, main volume, mono, dim.
 - After a program puts all lights out, the interface lights the key of its active setup again.
+- By RME's manual the Fireface UFX+, UFX II, UFX III and 802 FS and the MADIface XT II have such a socket too; only the UCX II was tried.
