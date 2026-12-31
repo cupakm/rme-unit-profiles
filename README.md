@@ -20,7 +20,7 @@ The numbers count a profile's entries: settings, connections, lists of channels.
 - **Partly**: the entry's note says how far.
 - **Not tried**: from a document alone.
 
-The connections differ in how a program controls the unit: class compliant by MIDI messages, in USB mode by RME's own protocol over USB, PCIe through the controls of the card's Linux driver. The unit pages linked in the table say what a program must know beside the data: order, timing, traps. [docs/tested.md](docs/tested.md) has the states by setting.
+The connections differ in how a program controls the unit: class compliant by MIDI messages (the first-generation Babyface not at all, by its manual), in USB mode by RME's own protocol over USB, PCIe through the controls of the card's driver. The unit pages linked in the table say what a program must know beside the data: order, timing, traps. [docs/tested.md](docs/tested.md) has the states by setting.
 
 ## What is where
 
