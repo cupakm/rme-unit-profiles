@@ -1,6 +1,6 @@
 # rme-unit-profiles
 
-One JSON file per RME audio unit with what a program needs to control it: how to find the unit, the address, range and encoding of every setting, the meters and the audio stream. For writers of mixers, remotes and drivers. The format is a sketch: keys can still change.
+One JSON file per RME audio unit with what a program needs to control it: how to find the unit, the address, range and encoding of every setting, the meters and the audio stream. For writers of mixers and remotes. The format is a sketch: keys can still change.
 
 ## Units
 
