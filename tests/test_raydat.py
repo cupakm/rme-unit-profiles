@@ -134,15 +134,31 @@ class RayDat(unittest.TestCase):
                 self.assertAlmostEqual(peak_db(after), peak_db(before) + 20 * math.log10(gain / int(param["unity"], 16)), places=2)
 
     def test_the_meters_read_a_tone(self):
-        """Each channel of the stream had a level of its own: its number, the words and what 0 dB is."""
+        """Each channel of the stream had a level of its own: its number at each speed, the words and what 0 dB is."""
         self.assertEqual(self.profile["levels"]["words"], "rme-level-v2")
-        numbers, names = self.numbers("playbacks", SINGLE), self.names("playbacks")
-        for place, channel in enumerate(tool.expand(self.card.transport["audio"]["speeds"][SINGLE]["playback"])):
-            peak, rms = self.readings["tone"][numbers[names[channel]]]
-            with self.subTest(channel=names[channel]):
-                self.assertEqual(peak & (1 << COUNT_BITS) - 1, 0)
-                self.assertAlmostEqual(peak_db(peak), FIRST_TONE_DB - place, delta=0.01)
-                self.assertAlmostEqual(10 * math.log10(rms / FULL_RMS), FIRST_TONE_DB - place, delta=0.02)
+        names = self.names("playbacks")
+        for index, speed in enumerate(self.card.transport["audio"]["speeds"]):
+            (rate, tone), = ((rate, tone) for rate, tone in self.readings["tone"].items() if int(rate) in speed["rates"])
+            numbers, stream = self.numbers("playbacks", index), tool.expand(speed["playback"])
+            self.assertEqual(len(stream), len(tone))
+            for place, channel in enumerate(stream):
+                peak, rms = tone[numbers[names[channel]]]
+                with self.subTest(rate=rate, channel=names[channel]):
+                    self.assertEqual(peak & (1 << COUNT_BITS) - 1, 0)
+                    self.assertAlmostEqual(peak_db(peak), FIRST_TONE_DB - place, delta=0.01)
+                    self.assertAlmostEqual(10 * math.log10(rms / FULL_RMS), FIRST_TONE_DB - place, delta=0.02)
+
+    def test_the_meters_read_up_to_full_scale(self):
+        """The peak is right at each level, and its lowest bits count at full scale alone."""
+        for level, peak in self.readings["levels"]:
+            with self.subTest(level=level):
+                self.assertAlmostEqual(peak_db(peak), level, delta=0.01)
+                self.assertEqual(peak & (1 << COUNT_BITS) - 1, int(level == 0))
+
+    def test_the_rates_are_the_labels(self):
+        """The first number by the second is the rate that the label of sample-rate names."""
+        _block, param = self.card.find("clock", "sample-rate")
+        self.assertEqual([round(first / second) for first, second in self.readings["rates"]], [label["number"] for label in param["labels"]])
 
     def test_the_meters_layout(self):
         """Peaks, then RMS, of three blocks of 64 channels fill the answer but for its last eight bytes."""

@@ -11,7 +11,7 @@ One JSON file per RME audio unit with what a program needs to control it: how to
 | [Babyface (first generation)](docs/babyface.md) | class compliant, USB mode | 26 | 26 | 0 |
 | [Fireface UCX II](docs/fireface-ucx-ii.md) | class compliant, USB mode | 176 | 29 | 0 |
 | [OctaMic XTC](docs/octamic-xtc.md) | class compliant | 22 | 42 | 10 |
-| [HDSPe RayDAT](docs/raydat.md) | PCIe | 3 | 21 | 0 |
+| [HDSPe RayDAT](docs/raydat.md) | PCIe | 4 | 20 | 0 |
 <!-- end -->
 
 The numbers count a profile's entries: settings, connections, lists of channels.

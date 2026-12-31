@@ -22,9 +22,9 @@ The mixer and the meters count the channels the card has at its present speed, s
 | ADAT3 | 20-27 | 12-15 | 8, 9 |
 | ADAT4 | 28-35 | 16-19 | 10, 11 |
 
-- Only the first column was seen on a card; the others, and what a change of speed does, are from the driver's source.
+- In a stream at 44.1, 88.2 and 176.4 kHz every playback had these numbers. Of the sockets only ADAT1 and ADAT2 were seen, as inputs: ADAT2 at 12-19 and 8-11, both together at 4-7 at quad speed. The other names in the second and third column are from the driver's source.
 - The speed is that of `clock/sample-rate`, on an external clock too.
-- A gain stays with its number, not with its socket, and is lost where the new speed lacks the number. Keep the gains by channel from before the change, and after it write every gain of the new speed, 0 where a channel has none.
+- A gain stays with its number, not with its socket. `sample-rate` leaves the gains as they are; the set-up of a stream puts those of the inputs whose number the speed lacks to 0 (seen in one output), and by the driver's source those of such outputs. Keep the gains by channel from before the change, and after it write every gain of the new speed, 0 where a channel has none.
 - A stream has another order: ADAT1 to ADAT4, then AES and SPDIF.
 
 ## Gains
@@ -33,8 +33,8 @@ The mixer and the meters count the channels the card has at its present speed, s
 - A read comes from the driver's copy; what the card holds cannot be read.
 - One request to the hwdep device, `0x80084844` in a 64-bit program, reads all gains: its argument is the address of a pointer, which points to room for 64 outputs of 64 inputs and 64 playbacks each, 32 bits a gain.
 - A written gain that differs from the old one brings an event for `Mixer`, which does not say which gain it was. One equal to the driver's copy brings none and is not passed on to the card.
-- A stream can set each playback in its own output to 0 dB, or to 0, when it is set up, and no event tells of it: read all gains after a stream was opened, by any program, and write again what should stand.
-- While one thread holds the playback and another the capture (`Playback PID` and `Capture PID` name them, -1 is none), a write can be refused with `EBUSY`: keep it and try again. Not tried.
+- Each set-up of a stream (`hw_params`), for playback or capture, at the same rate or another, can set every playback in its own output to 0 dB, or to 0, and no event tells of it: read all gains after a stream was set up, by any program, and write again what should stand. What is written after it stays, until the next one: a second stream's too.
+- While one thread holds the playback and another the capture (`Playback PID` and `Capture PID` name them, -1 is none), a write is refused with `EBUSY` and changes nothing: keep it and try again. One stream, or both held by one thread, refuse none.
 - The controls `Chn` 1 to 36 are the gains of the playbacks into their own outputs once more, in 64 steps.
 - After the computer has slept the card may not hold the gains the driver tells: write each twice, first the value one below it (1 for 0), then its own. Not tried.
 
@@ -42,8 +42,8 @@ The mixer and the meters count the channels the card has at its present speed, s
 
 - `current-reference` names the source AutoSync takes, also while `clock-mode` is master. If the preferred one has no signal, it is the next one that has.
 - `tco-present` tells whether the time code module is there; TCO and word clock are one reference, which reads as word clock without the module and as TCO with it (not tried). The word clock socket is an option too.
-- A stream sets `sample-rate`. One at another speed than the card runs at can be refused with `EBUSY`: set `sample-rate` first.
-- The control `Raw Sample Rate` (interface hwdep) holds two numbers; the first divided by the second is the rate the card runs at, in Hz. The control `DDS` beside it sets the second number of the card's own clock, and so the pitch; not tried.
+- A stream sets `sample-rate`. One at another speed than the card runs at can be refused with `EBUSY`: set `sample-rate` first. Another rate of the same speed is taken.
+- The control `Raw Sample Rate` (interface hwdep) holds two numbers; the first divided by the second is the rate the card runs at, in Hz. The first doubles with each speed; on the card's own clock the second is the control `DDS`, the same at 44.1, 88.2 and 176.4 kHz. Writing `DDS` sets the pitch; not tried.
 - The state and rate of the inputs change without an event: ask for them.
 
 ## S/PDIF

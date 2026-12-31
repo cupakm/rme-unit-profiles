@@ -117,7 +117,7 @@ Written by `tools/rme_unit_profile.py tested` from the evidence entries of the p
 | connection `snd-hdspe` | 1 of 2 | audio |  |
 | channel lists | none | inputs, outputs, playbacks, clock-sources |  |
 | meters | none | levels |  |
-| `mixer-gains` | none | input-gain, playback-gain |  |
+| `mixer-gains` | 1 of 2 | input-gain |  |
 | `clock` | 1 of 5 | clock-mode, preferred-reference, current-reference, word-clock-single-speed |  |
 | `sync-states` | none | sync-state |  |
 | `sync-rates` | none | sync-rate |  |

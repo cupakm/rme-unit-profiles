@@ -60,7 +60,7 @@
     ],
     "evidence": {
      "state": "partly",
-     "note": "the channel counts are what the driver offers at each rate; streams ran at 44.1 and 48 kHz, and at 44.1 kHz each playback came to its channel; which channels the others hold is from the driver's source; that the lowest byte is no audio is from its documentation"
+     "note": "the channel counts are what the driver offers at each rate; streams ran at 44.1, 48, 88.2 and 176.4 kHz, and each playback came to its number in this order; a recording was not looked at; which sockets the numbers are at double and quad speed is from the driver's source; that the lowest byte is no audio is from its documentation"
     }
    },
    "evidence": {
@@ -112,7 +112,7 @@
    ],
    "evidence": {
     "state": "partly",
-    "note": "in the order of the card's own numbers, named as the driver names them at single speed; signals came at ADAT1 and ADAT2 alone"
+    "note": "in the order of the card's own numbers, named as the driver names them at single speed; signals came at ADAT1 and ADAT2 alone, at 88.2 kHz from ADAT2 at the numbers 8 to 11, at 176.4 kHz from both at 4 to 7"
    }
   },
   "outputs": {
@@ -197,7 +197,7 @@
    ],
    "evidence": {
     "state": "partly",
-    "note": "named by the output with the same number; each was tried at single speed, none at double and quad speed"
+    "note": "named by the output with the same number; each has its number and its place in the stream at 44.1, 48, 88.2 and 176.4 kHz; no socket was measured"
    }
   },
   "clock-sources": {
@@ -227,7 +227,7 @@
   ],
   "evidence": {
    "state": "partly",
-   "note": "a known level on each playback read right at 44.1 kHz; double and quad speed, and the count of samples at full scale, not tried; inputs and playbacks are read before the gains, outputs after them"
+   "note": "a known level on each playback read right at single, double and quad speed, on one playback and its output up to 0 dBFS; none was tried at an input; the count reads 1 at 0 dBFS and 0 below, longer runs not tried; inputs and playbacks are read before the gains, outputs after them"
   }
  },
  "blocks": [
@@ -246,7 +246,7 @@
      "hazard": "level",
      "evidence": {
       "state": "partly",
-      "note": "kept as written, the whole range tried on a playback's gain alone; the level it makes was not measured, nor any gain at double and quad speed"
+      "note": "kept as written, the whole range tried on a playback's gain alone; the level it makes was not measured"
      }
     },
     {
@@ -257,8 +257,8 @@
      "unity": "0x8000",
      "hazard": "level",
      "evidence": {
-      "state": "partly",
-      "note": "kept as written up to FFFF; at -5.8 and -26 dB the card's meters show the gain, above 0 dB and at double and quad speed it was not measured"
+      "state": "verified",
+      "note": "kept as written from 0 to FFFF, and the output's meter shows the gain, up to +6.02 dB at FFFF; measured at 44.1 kHz"
      }
     }
    ]
@@ -333,7 +333,10 @@
       {"value": 8, "label": "192 kHz", "number": 192000}
      ],
      "hazard": "stream",
-     "evidence": {"state": "verified", "note": "the rate of the card's own clock; a stream sets it too"}
+     "evidence": {
+      "state": "verified",
+      "note": "the rate of the card's own clock; each was set and the card ran at it; a stream sets it too"
+     }
     },
     {
      "name": "word-clock-single-speed",
@@ -388,7 +391,7 @@
      ],
      "evidence": {
       "state": "partly",
-      "note": "read at ADAT1 and ADAT2 up to 48 kHz; with the card at 64, 88.2, 96, 176.4 and 192 kHz ADAT2 read 32, 44.1 or 48 kHz, the rate of the ADAT signal and not the card's"
+      "note": "read at ADAT1 and ADAT2 up to 48 kHz; with the card at 64 to 192 kHz ADAT2 read 32, 44.1 or 48 kHz, the rate of the ADAT signal and not the card's"
      }
     }
    ]
